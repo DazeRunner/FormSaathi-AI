@@ -39,8 +39,12 @@ def main() -> None:
     client, storage = start_client("formsaathi-scanned-e2e-")
     upload_inputs(client, FORM, DOCUMENTS)
     session, analysis = analyse(client, storage)
+    form = analysis.get("form", {})
+    assert form.get("method") == "ocr" and form.get("scanned") is True, (
+        "The scanned form was not read by OCR."
+    )
 
-    report_form(analysis.get("form", {}))
+    report_form(form)
     report_documents(analysis.get("documents", []))
     print("\nSUMMARY:", analysis.get("summary"))
     report_mapping(analysis.get("mapping", []))
@@ -48,6 +52,7 @@ def main() -> None:
     results = client.get("/results")
     review = client.get("/review")
     print("\n/results:", results.status_code, "| /review:", review.status_code)
+    assert results.status_code == 200 and review.status_code == 200
 
     confirm_suggestions(client, storage, session, analysis)
     output = generate(client, storage, session)
@@ -64,12 +69,16 @@ def main() -> None:
         for needle in EXPECTED:
             print(f"  contains {needle!r}:", needle in text)
         save_page_png(doc[0], "completed_scanned.png")
+    missing = [needle for needle in EXPECTED if needle not in text]
+    assert not missing, f"Values missing from the generated PDF: {missing}"
+    assert output.get("placed"), "No value was placed on the form."
 
     if output.get("guide"):
         with fitz.open(stream=fetch(client, "/download/guide"), filetype="pdf") as doc:
             save_page_png(doc[0], "guide.png", zoom=1.4)
 
     finish(client, storage, session)
+    assert not storage.exists(session), "The session was not deleted after finish."
 
 
 if __name__ == "__main__":

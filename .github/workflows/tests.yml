@@ -25,3 +25,9 @@ jobs:
         run: python -m pip install -r requirements.txt
       - name: Run tests
         run: python -m pytest -q
+      - name: Run scanned English and Hindi OCR workflows
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          python scripts/run_scanned_workflow.py
+          python scripts/run_hindi_scanned_workflow.py

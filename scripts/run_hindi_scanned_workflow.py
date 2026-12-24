@@ -75,11 +75,17 @@ def main() -> None:
     )
     print("\n=== WORKFLOW ===")
     print("settings:", settings.status_code, settings.headers.get("Location"))
+    assert settings.status_code == 302
 
     upload_inputs(client, FORM, DOCUMENTS)
     session, analysis = analyse(client, storage)
+    form = analysis.get("form", {})
+    assert form.get("method") == "ocr" and form.get("scanned") is True, (
+        "The scanned Hindi form was not read by OCR."
+    )
+    assert "hin" in str(form.get("ocr_language") or ""), "Hindi OCR was not used."
 
-    report_form(analysis.get("form", {}))
+    report_form(form)
     report_documents(analysis.get("documents", []))
     print("\nSUMMARY:", analysis.get("summary"))
     report_mapping(analysis.get("mapping", []), label_key="doc_label_hi")
@@ -87,6 +93,7 @@ def main() -> None:
     results = client.get("/results")
     review = client.get("/review")
     print("\n/results:", results.status_code, "| /review:", review.status_code)
+    assert results.status_code == 200 and review.status_code == 200
 
     confirm_suggestions(client, storage, session, analysis)
     output = generate(client, storage, session)
@@ -103,16 +110,22 @@ def main() -> None:
         for needle in EXPECTED:
             print(f"  contains {needle!r}:", needle in text)
         save_page_png(doc[0], "hindi_completed_form.png", zoom=1.8)
+    missing = [needle for needle in EXPECTED if needle not in text]
+    assert not missing, f"Values missing from the generated PDF: {missing}"
+    assert output.get("placed"), "No value was placed on the form."
 
-    if output.get("guide"):
-        with fitz.open(stream=fetch(client, "/download/guide"), filetype="pdf") as doc:
-            guide_text = "".join(page.get_text() for page in doc)
-            print("guide pages:", doc.page_count, "| text chars:", len(guide_text))
-            print("guide contains Hindi heading:", "मार्गदर्शन" in guide_text)
-            print("guide contains Devanagari sample:", bool(DEVANAGARI.search(guide_text)))
-            save_page_png(doc[0], "hindi_completion_guide.png", zoom=1.6)
+    assert output.get("guide"), "No completion guide was produced."
+    with fitz.open(stream=fetch(client, "/download/guide"), filetype="pdf") as doc:
+        guide_text = "".join(page.get_text() for page in doc)
+        print("guide pages:", doc.page_count, "| text chars:", len(guide_text))
+        print("guide contains Hindi heading:", "मार्गदर्शन" in guide_text)
+        print("guide contains Devanagari sample:", bool(DEVANAGARI.search(guide_text)))
+        save_page_png(doc[0], "hindi_completion_guide.png", zoom=1.6)
+    assert "मार्गदर्शन" in guide_text, "The guide has no Hindi heading."
+    assert DEVANAGARI.search(guide_text), "The guide has no Devanagari text."
 
     finish(client, storage, session)
+    assert not storage.exists(session), "The session was not deleted after finish."
 
 
 if __name__ == "__main__":
