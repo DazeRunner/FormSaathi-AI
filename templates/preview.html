@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}{{ t('preview_title') }} — {{ t('brand') }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <h1>{{ t('preview_title') }}</h1>
+    <p>{{ t('preview_lead') }}</p>
+  </div>
+</section>
+
+<div class="container pb-5">
+  {% include "_notice.html" %}
+
+  <div class="output-banner mb-4">
+    <span aria-hidden="true">✓</span>
+    <div>
+      {% if output.method == 'fillable' %}
+        {{ t('output_method_fillable') }}
+      {% elif output.method == 'coordinates' %}
+        {{ t('output_method_coordinates') }}
+      {% elif output.method == 'mixed' %}
+        {{ t('output_method_mixed') }}
+      {% else %}
+        {{ t('output_method_guide') }}
+      {% endif %}
+      {% if output.guide and output.completed %}
+        <br><span class="small">{{ t('guide_extra_note') }}</span>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if output.warnings %}
+    <div class="alert alert-warning">
+      <ul class="warning-list mb-0">
+        {% for warning in output.warnings %}<li>{{ warning }}</li>{% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>{{ t('preview_title') }}</h2>
+          <span class="badge-status badge-confirmed">
+            {{ t('placed_count', count=output.placed|length) }}
+          </span>
+        </div>
+        <div class="panel-body">
+          <iframe class="pdf-frame"
+                  src="{{ url_for('generate.download', kind=('form' if output.completed else 'guide'), inline=1) }}"
+                  title="{{ t('preview_iframe_alt') }}"></iframe>
+        </div>
+      </section>
+
+      {% if output.unplaced %}
+        <section class="panel mt-4">
+          <div class="panel-head">
+            <h2>{{ t('placement_notes') }}</h2>
+            <span class="badge-status badge-uncertain">{{ output.unplaced|length }}</span>
+          </div>
+          <div class="table-wrap">
+            <table class="fs-table">
+              <thead>
+                <tr>
+                  <th>{{ t('col_field') }}</th>
+                  <th>{{ t('col_value') }}</th>
+                  <th>{{ t('col_reason') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for entry in output.unplaced %}
+                  <tr>
+                    <td><span class="field-label">{{ entry.label }}</span></td>
+                    <td>{{ entry.value }}</td>
+                    <td class="small text-muted">{{ entry.reason }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      {% endif %}
+
+      <div class="alert alert-secondary mt-4 mb-0">
+        <strong>{{ t('not_official_title') }}</strong><br>
+        {{ t('not_official') }} {{ t('signature_blank') }}
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="sticky-aside">
+        <section class="fs-card">
+          <h2 class="h6 mb-3">{{ t('download_title') }}</h2>
+          <div class="download-list">
+            {% if output.completed %}
+              <a class="btn btn-primary fs-btn" href="{{ url_for('generate.download', kind='form') }}">
+                ↓ {{ t('download_completed') }}
+              </a>
+            {% endif %}
+            {% if output.guide %}
+              <a class="btn btn-outline-primary fs-btn" href="{{ url_for('generate.download', kind='guide') }}">
+                ↓ {{ t('download_guide') }}
+              </a>
+            {% endif %}
+          </div>
+          <p class="form-text mt-3 mb-0">{{ t('download_note') }}</p>
+        </section>
+
+        <section class="fs-card mt-3">
+          <h2 class="h6">{{ t('output_summary_title') }}</h2>
+          <div class="meta-list">
+            <div class="meta-item">
+              <div class="meta-label">{{ t('summary_mapped') }}</div>
+              <div class="meta-value">{{ summary.mapped or 0 }}</div>
+            </div>
+            <div class="meta-item">
+              <div class="meta-label">{{ t('placed_count', count=output.placed|length) }}</div>
+              <div class="meta-value">{{ output.placed|length }}</div>
+            </div>
+            <div class="meta-item">
+              <div class="meta-label">{{ t('unplaced_label') }}</div>
+              <div class="meta-value">{{ output.unplaced|length }}</div>
+            </div>
+            <div class="meta-item">
+              <div class="meta-label">{{ t('status_missing') }}</div>
+              <div class="meta-value">{{ summary.missing or 0 }}</div>
+            </div>
+          </div>
+          <a class="btn btn-link px-0 mt-2" href="{{ url_for('review.review_page') }}">{{ t('regenerate') }}</a>
+        </section>
+
+        <section class="fs-card finish-card mt-3">
+          <h2 class="h6">{{ t('privacy_final_title') }}</h2>
+          <p class="small text-muted">{{ t('privacy_final_text') }}</p>
+          <form method="post" action="{{ url_for('generate.finish') }}"
+                onsubmit="return confirm('{{ t('finish_confirm') }}');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-danger w-100 fs-btn">{{ t('finish_button') }}</button>
+          </form>
+          <p class="form-text mt-2 mb-0">{{ t('finish_note') }}</p>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

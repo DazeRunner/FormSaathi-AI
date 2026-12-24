@@ -1,0 +1,9 @@
+{% if notice %}
+  {% set kind = notice.kind if notice.kind in ['success', 'danger', 'warning', 'info'] else 'info' %}
+  <div class="alert alert-{{ kind }} fs-alert d-flex align-items-start gap-2" role="status">
+    <span aria-hidden="true">
+      {% if kind == 'success' %}✓{% elif kind == 'danger' %}✕{% elif kind == 'warning' %}!{% else %}i{% endif %}
+    </span>
+    <div>{{ notice.text }}</div>
+  </div>
+{% endif %}

@@ -1,0 +1,28 @@
+# Temporary session storage - NEVER commit uploaded or generated documents
+temporary_storage/*
+!temporary_storage/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+*.egg-info/
+
+# Local environment secrets
+.env
+.dev.vars
+*.key
+*.pem
+secrets/
+
+# Local tool metadata
+.freebuff/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

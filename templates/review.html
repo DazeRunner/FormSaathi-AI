@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}{{ t('review_title') }} — {{ t('brand') }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <h1>{{ t('review_title') }}</h1>
+    <p>{{ t('review_lead') }}</p>
+  </div>
+</section>
+
+<div class="container pb-5">
+  {% include "_notice.html" %}
+
+  <div class="alert alert-info d-flex align-items-start gap-2" role="note">
+    <span aria-hidden="true">i</span>
+    <div>{{ t('review_note') }}</div>
+  </div>
+
+  {% if errors %}
+    <div class="alert alert-danger" role="alert">{{ t('review_error_lead') }}</div>
+  {% endif %}
+
+  {% if not analysis.mapping %}
+    <div class="fs-card text-center">
+      <h2 class="h4">{{ t('no_fields_title') }}</h2>
+      <p class="text-muted">{{ t('no_fields_text') }}</p>
+      <a class="btn btn-primary fs-btn" href="{{ url_for('upload.upload_page') }}">{{ t('back_upload') }}</a>
+    </div>
+  {% else %}
+    <div class="review-toolbar">
+      <div class="d-flex gap-2 flex-wrap">
+        <span class="badge-status badge-confirmed">{{ t('review_progress', confirmed=rows|selectattr('decision')|list|length, total=rows|rejectattr('status', 'equalto', 'skip')|list|length) }}</span>
+        {% if unresolved %}
+          <span class="badge-status badge-uncertain">{{ t('review_pending', count=unresolved|length) }}</span>
+        {% endif %}
+      </div>
+      <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('mapping.results') }}">{{ t('back_results') }}</a>
+    </div>
+
+    <form id="review-form" method="post" action="{{ url_for('review.save_review') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="panel">
+        <div class="table-wrap">
+          <table class="fs-table review-table">
+            <thead>
+              <tr>
+                <th>{{ t('col_field') }}</th>
+                <th>{{ t('col_value') }}</th>
+                <th>{{ t('col_source') }}</th>
+                <th>{{ t('col_status') }}</th>
+                <th>{{ t('col_action') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in rows %}
+                {% set fid = row.field_id %}
+                {% if row.status == 'skip' %}
+                  <tr class="row-skip">
+                    <td>
+                      <div class="field-label">{{ row.label }}</div>
+                      <div class="field-sub">{{ t('page_prefix') }} {{ row.page + 1 }}</div>
+                    </td>
+                    <td colspan="2" class="text-muted small">{{ t('left_blank_note') }}</td>
+                    <td><span class="badge-status badge-skip">{{ t('status_skip') }}</span></td>
+                    <td><span class="text-muted small">—</span></td>
+                  </tr>
+                {% else %}
+                  <tr>
+                    <td>
+                      <div class="field-label">{{ row.label }}</div>
+                      <div class="field-sub">
+                        {{ row.field_type }} · {{ t('page_prefix') }} {{ row.page + 1 }}
+                        {% if row.origin == 'derived' %}<span class="badge-status badge-derived">{{ t('derived_value') }}</span>{% endif %}
+                      </div>
+                    </td>
+                    <td>
+                      <label class="visually-hidden" for="value-{{ fid }}">{{ row.label }}</label>
+                      <input class="form-control form-control-sm value-input" id="value-{{ fid }}"
+                             name="value_{{ fid }}" value="{{ row.display_value }}"
+                             autocomplete="off" data-field-input="{{ fid }}">
+                      {% if errors.get(fid) %}
+                        <div class="field-error">{{ errors.get(fid) }}</div>
+                      {% endif %}
+
+                      {% if row.alternatives|length > 1 %}
+                        <div class="alternatives">
+                          <div class="field-sub">{{ t('conflict_help') }}</div>
+                          {% for alt in row.alternatives %}
+                            <button type="button" class="alt-btn" data-alt-target="value-{{ fid }}"
+                                    data-alt-value="{{ alt.value }}">
+                              <span>{{ alt.value }}</span>
+                              <span class="alt-doc">
+                                {{ alt.doc_label_hi if lang == 'hi' else alt.doc_label_en }}
+                                · {{ (alt.confidence * 100)|round|int }}%
+                              </span>
+                            </button>
+                          {% endfor %}
+                        </div>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if row.source %}
+                        <div class="source-doc">{{ row.source.doc_label_hi if lang == 'hi' else row.source.doc_label_en }}</div>
+                        <a class="source-link" target="_blank" rel="noopener"
+                           href="{{ url_for('document_analysis.source', doc_id=row.source.doc_id) }}#page={{ row.source.page + 1 }}">
+                          {{ t('source_page', page=row.source.page + 1) }} · {{ t('view_source') }}
+                        </a>
+                        {% if row.source.snippet %}
+                          <span class="source-snippet">{{ row.source.snippet[:120] }}</span>
+                        {% endif %}
+                        {% if row.source.note %}
+                          <span class="source-snippet">{{ row.source.note }}</span>
+                        {% endif %}
+                      {% else %}
+                        <span class="text-muted small">{{ t('source_missing') }}</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% set status = row.effective_status %}
+                      <span class="badge-status badge-{{ status if status in ['confirmed', 'blank', 'conflict', 'uncertain', 'missing'] else 'review' }}">
+                        {{ t('status_' ~ status) }}
+                      </span>
+                      <div class="field-sub mt-1">{{ t('confidence_label') }} {{ (row.confidence * 100)|round|int }}%</div>
+                    </td>
+                    <td class="confirm-cell">
+                      <div class="form-check mb-1">
+                        <input class="form-check-input" type="checkbox" id="confirm-{{ fid }}"
+                               name="confirm_{{ fid }}" data-confirm="{{ fid }}"
+                               {{ 'checked' if row.decision and row.decision.status == 'confirmed' }}>
+                        <label class="form-check-label" for="confirm-{{ fid }}">{{ t('confirm_field') }}</label>
+                      </div>
+                      <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="blank-{{ fid }}"
+                               name="blank_{{ fid }}" data-blank="{{ fid }}"
+                               {{ 'checked' if row.decision and row.decision.status == 'blank' }}>
+                        <label class="form-check-label" for="blank-{{ fid }}">{{ t('mark_unavailable') }}</label>
+                      </div>
+                    </td>
+                  </tr>
+                {% endif %}
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="review-actions">
+          <button type="submit" class="btn btn-primary fs-btn">{{ t('save_review') }}</button>
+          <button type="submit" class="btn btn-outline-primary fs-btn" name="confirm_all" value="1">
+            {{ t('confirm_all') }}
+          </button>
+          <span class="spacer"></span>
+          <a class="btn btn-link" href="{{ url_for('mapping.results') }}">{{ t('back_results') }}</a>
+        </div>
+      </div>
+    </form>
+
+    <div class="d-flex justify-content-end mt-3">
+      <form method="post" action="{{ url_for('generate.generate') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="btn btn-success btn-lg fs-btn" {{ 'disabled' if unresolved }}
+                title="{{ t('review_required') if unresolved else t('generate_cta') }}">
+          {{ t('generate_cta') }}
+        </button>
+      </form>
+    </div>
+    {% if unresolved %}
+      <p class="text-muted small text-end mt-2">{{ t('review_required') }}</p>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/review.js') }}"></script>
+{% endblock %}

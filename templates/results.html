@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+{% block title %}{{ t('results_title') }} — {{ t('brand') }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    {% with step = 3 %}{% include "_stepper.html" %}{% endwith %}
+    <h1>{{ t('results_title') }}</h1>
+    <p>{{ t('results_lead') }}</p>
+  </div>
+</section>
+
+<div class="container pb-5">
+  {% include "_notice.html" %}
+
+  <div class="stat-grid mb-4">
+    <div class="stat-card">
+      <div class="stat-value">{{ summary.total or 0 }}</div>
+      <div class="stat-label">{{ t('summary_fields') }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ summary.mapped or 0 }}</div>
+      <div class="stat-label">{{ t('summary_mapped') }}</div>
+    </div>
+    <div class="stat-card {{ 'is-warning' if summary.missing }}">
+      <div class="stat-value">{{ summary.missing or 0 }}</div>
+      <div class="stat-label">{{ t('summary_missing') }}</div>
+    </div>
+    <div class="stat-card {{ 'is-danger' if summary.conflicts }}">
+      <div class="stat-value">{{ summary.conflicts or 0 }}</div>
+      <div class="stat-label">{{ t('summary_conflicts') }}</div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <!-- Blank form analysis -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>{{ t('form_analysis_title') }}</h2>
+          <span class="badge-status badge-soft">{{ form.filename }}</span>
+        </div>
+        <div class="panel-body">
+          <div class="meta-list">
+            <div class="meta-item">
+              <div class="meta-label">{{ t('form_method') }}</div>
+              <div class="meta-value">{{ t('method_ocr') if form.method == 'ocr' else t('method_digital') }}</div>
+            </div>
+            <div class="meta-item">
+              <div class="meta-label">{{ t('form_strategy') }}</div>
+              <div class="meta-value">{{ t('strategy_acroform') if form.strategy == 'acroform' else t('strategy_label') }}</div>
+            </div>
+            <div class="meta-item">
+              <div class="meta-label">{{ t('form_pages_label') }}</div>
+              <div class="meta-value">{{ form.page_count }}</div>
+            </div>
+            <div class="meta-item">
+              <div class="meta-label">{{ t('form_fields_count') }}</div>
+              <div class="meta-value">{{ form.fields|length }}</div>
+            </div>
+          </div>
+
+          {% if form.warnings %}
+            <div class="mt-3">
+              <div class="meta-label mb-1">{{ t('form_warnings_title') }}</div>
+              <ul class="warning-list">
+                {% for warning in form.warnings %}<li>{{ warning }}</li>{% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+        </div>
+
+        {% if form.fields %}
+          <div class="table-wrap" style="max-height: 320px; overflow-y: auto;">
+            <table class="fs-table">
+              <thead>
+                <tr>
+                  <th>{{ t('col_field') }}</th>
+                  <th>{{ t('field_type') }}</th>
+                  <th>{{ t('page_prefix') }}</th>
+                  <th>{{ t('confidence_label') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for field in form.fields %}
+                  <tr>
+                    <td><span class="field-label">{{ field.label }}</span>
+                      {% if field.non_fillable %}<span class="badge-status badge-skip ms-1">{{ t('status_skip') }}</span>{% endif %}
+                    </td>
+                    <td><span class="badge-soft">{{ field.type }}</span></td>
+                    <td>{{ field.page + 1 }}</td>
+                    <td>{{ (field.confidence * 100)|round|int }}%</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% endif %}
+      </section>
+
+      <!-- Documents -->
+      <section class="panel mt-4">
+        <div class="panel-head">
+          <h2>{{ t('documents_title') }}</h2>
+          <span class="badge-status badge-review">{{ documents|length }}</span>
+        </div>
+        <div class="panel-body">
+          {% if not documents %}
+            <div class="empty-state">{{ t('no_documents') }}</div>
+          {% endif %}
+
+          {% for doc in documents %}
+            <article class="doc-analysis">
+              <div class="doc-analysis-head">
+                <div>
+                  <div class="doc-analysis-title">{{ doc.filename }}</div>
+                  <div class="doc-analysis-sub">
+                    {{ t('form_pages', count=doc.pages) }} ·
+                    {{ t('method_ocr') if doc.method == 'ocr' else t('method_digital') }}
+                    {% if doc.method == 'ocr' and doc.ocr_confidence %}
+                      · OCR {{ (doc.ocr_confidence * 100)|round|int }}%
+                      {% if doc.ocr_language %}({{ doc.ocr_language }}){% endif %}
+                    {% endif %}
+                  </div>
+                </div>
+                <div class="text-end">
+                  <span class="badge-status {{ 'badge-confirmed' if doc.category != 'unknown' else 'badge-uncertain' }}">
+                    {{ doc.category_label_hi if lang == 'hi' else doc.category_label_en }}
+                  </span>
+                  <div class="doc-analysis-sub mt-1">
+                    {{ t('doc_confidence') }} {{ (doc.category_confidence * 100)|round|int }}%
+                  </div>
+                </div>
+              </div>
+
+              <div class="confidence-bar mt-2" aria-hidden="true">
+                <span style="width: {{ (doc.category_confidence * 100)|round|int }}%"></span>
+              </div>
+
+              <form class="d-flex gap-2 align-items-center mt-3 flex-wrap"
+                    method="post" action="{{ url_for('document_analysis.correct_category', doc_id=doc.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <label class="form-label mb-0 small" for="cat-{{ doc.id }}">{{ t('category_label') }}</label>
+                <select class="form-select form-select-sm w-auto" id="cat-{{ doc.id }}" name="category">
+                  <option value="auto">{{ t('category_auto') }}</option>
+                  {% for category in categories %}
+                    <option value="{{ category.key }}" {{ 'selected' if doc.category == category.key }}>
+                      {{ category.label_hi if lang == 'hi' else category.label_en }}
+                    </option>
+                  {% endfor %}
+                  <option value="unknown" {{ 'selected' if doc.category == 'unknown' }}>{{ t('status_missing') }}</option>
+                </select>
+                <button type="submit" class="btn btn-sm btn-outline-primary">{{ t('save_category') }}</button>
+                <a class="btn btn-sm btn-link" target="_blank" rel="noopener"
+                   href="{{ url_for('document_analysis.source', doc_id=doc.id) }}">{{ t('view_source') }}</a>
+              </form>
+
+              {% if doc.extracted.values %}
+                <div class="table-wrap mt-2">
+                  <table class="value-table">
+                    <thead>
+                      <tr>
+                        <th>{{ t('col_field') }}</th>
+                        <th>{{ t('col_value') }}</th>
+                        <th>{{ t('confidence_label') }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for key, value in doc.extracted['values'].items() %}
+                        <tr>
+                          <td>{{ key|pretty_key }}
+                            {% if value.origin == 'derived' %}<span class="badge-status badge-derived">{{ t('derived_value') }}</span>{% endif %}
+                          </td>
+                          <td>
+                            {{ value.value }}
+                            {% if value.note %}<span class="source-snippet">{{ value.note }}</span>{% endif %}
+                          </td>
+                          <td>{{ (value.confidence * 100)|round|int }}%</td>
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              {% else %}
+                <p class="text-muted small mt-2 mb-0">{{ t('doc_no_values') }}</p>
+              {% endif %}
+
+              {% if doc.warnings %}
+                <ul class="warning-list mt-2">
+                  {% for warning in doc.warnings %}<li>{{ warning }}</li>{% endfor %}
+                </ul>
+              {% endif %}
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- Mapping preview -->
+      <section class="panel mt-4">
+        <div class="panel-head">
+          <h2>{{ t('mapping_title') }}</h2>
+          <a class="btn btn-sm btn-primary" href="{{ url_for('review.review_page') }}">{{ t('review_cta') }}</a>
+        </div>
+        <div class="panel-body pb-2">
+          <p class="text-muted small">{{ t('mapping_lead') }}</p>
+        </div>
+        <div class="table-wrap">
+          <table class="fs-table">
+            <thead>
+              <tr>
+                <th>{{ t('col_field') }}</th>
+                <th>{{ t('col_value') }}</th>
+                <th>{{ t('col_source') }}</th>
+                <th>{{ t('col_status') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in mapping %}
+                <tr>
+                  <td><span class="field-label">{{ item.label }}</span></td>
+                  <td>{{ item.value or '—' }}</td>
+                  <td class="small text-muted">
+                    {% if item.source %}
+                      {{ item.source.doc_label_hi if lang == 'hi' else item.source.doc_label_en }}
+                    {% else %}—{% endif %}
+                  </td>
+                  <td>
+                    <span class="badge-status badge-{{ {'review': 'review', 'uncertain': 'uncertain', 'conflict': 'conflict', 'missing': 'missing', 'skip': 'skip'}.get(item.status, 'review') }}">
+                      {{ t('status_' ~ item.status) }}
+                    </span>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+      <div class="sticky-aside">
+        <section class="summary-cta">
+          <h2 class="h5">{{ t('review_cta') }}</h2>
+          <p class="small text-muted">{{ t('review_cta_note') }}</p>
+          <ol>
+            <li>{{ t('review_side_1') }}</li>
+            <li>{{ t('review_side_2') }}</li>
+            <li>{{ t('review_side_3') }}</li>
+          </ol>
+          <a class="btn btn-primary fs-btn w-100" href="{{ url_for('review.review_page') }}">{{ t('review_cta') }}</a>
+        </section>
+
+        {% if summary.conflicts or summary.uncertain or summary.missing %}
+          <section class="fs-card mt-3">
+            <h2 class="h6">{{ t('analysis_warnings') }}</h2>
+            <ul class="warning-list mb-0">
+              {% if summary.conflicts %}<li>{{ t('summary_conflicts') }}: {{ summary.conflicts }}</li>{% endif %}
+              {% if summary.uncertain %}<li>{{ t('status_uncertain') }}: {{ summary.uncertain }}</li>{% endif %}
+              {% if summary.missing %}<li>{{ t('status_missing') }}: {{ summary.missing }}</li>{% endif %}
+            </ul>
+          </section>
+        {% endif %}
+
+        <section class="fs-card mt-3">
+          <div class="privacy-note">{{ t('results_privacy_note', minutes=ttl_minutes) }}</div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

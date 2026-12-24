@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ t('done_title') }} — {{ t('brand') }}{% endblock %}
+
+{% block content %}
+<section class="processing-wrap">
+  <div class="container">
+    <div class="fs-card processing-card text-start">
+      <div class="text-center mb-4">
+        <div class="done-mark" aria-hidden="true">✓</div>
+        <h1 class="h3 mt-3">{{ t('done_title') }}</h1>
+        <p class="text-muted mb-0">{{ t('done_lead') }}</p>
+      </div>
+
+      <ul class="privacy-list">
+        <li><span class="privacy-check" aria-hidden="true">✓</span>{{ t('done_deleted') }}</li>
+        <li><span class="privacy-check" aria-hidden="true">✓</span>{{ t('done_download_copy') }}</li>
+        <li><span class="privacy-check" aria-hidden="true">✓</span>{{ t('done_verify') }}</li>
+      </ul>
+
+      <p class="processing-note">{{ t('done_note') }}</p>
+
+      <div class="d-grid gap-2 mt-4">
+        <a class="btn btn-primary fs-btn" href="{{ url_for('upload.upload_page') }}">{{ t('start_again') }}</a>
+        <a class="btn btn-link" href="{{ url_for('upload.index') }}">{{ t('nav_home') }}</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

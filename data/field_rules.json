@@ -1,0 +1,298 @@
+{
+  "version": 1,
+  "matching": {
+    "fuzzy_threshold": 0.84,
+    "minimum_name_score": 0.55,
+    "review_confidence": 0.80,
+    "uncertain_confidence": 0.62
+  },
+  "canonical_fields": {
+    "applicant_name": {
+      "en": "Applicant Name",
+      "hi": "आवेदक का नाम",
+      "type": "text",
+      "derived": false,
+      "allowed_sources": ["aadhaar", "marksheet", "income_certificate", "residence_certificate", "other_certificate"],
+      "synonyms": [
+        "applicant name", "name of applicant", "name of the applicant", "full name",
+        "student name", "name of student", "candidate name", "name of candidate",
+        "name of the candidate", "applicant", "name",
+        "आवेदक का नाम", "छात्र का नाम", "अभ्यर्थी का नाम", "नाम"
+      ],
+      "exclude": [
+        "father", "mother", "guardian", "school", "institution", "college", "board",
+        "university", "bank", "certificate", "authority", "exam centre", "examination centre",
+        "पिता", "माता", "अभिभावक", "विद्यालय", "संस्थान", "बैंक", "प्रमाण पत्र"
+      ]
+    },
+    "father_name": {
+      "en": "Father's Name",
+      "hi": "पिता का नाम",
+      "type": "text",
+      "derived": false,
+      "allowed_sources": ["aadhaar", "marksheet", "income_certificate", "residence_certificate", "other_certificate"],
+      "synonyms": ["father's name", "fathers name", "father name", "name of father", "father", "पिता का नाम", "पिता"],
+      "exclude": ["mother", "माता", "applicant"]
+    },
+    "mother_name": {
+      "en": "Mother's Name",
+      "hi": "माता का नाम",
+      "type": "text",
+      "derived": false,
+      "allowed_sources": ["aadhaar", "marksheet", "income_certificate", "residence_certificate", "other_certificate"],
+      "synonyms": ["mother's name", "mothers name", "mother name", "name of mother", "mother", "माता का नाम", "माता"],
+      "exclude": ["father", "पिता", "applicant"]
+    },
+    "date_of_birth": {
+      "en": "Date of Birth",
+      "hi": "जन्म तिथि",
+      "type": "date",
+      "derived": false,
+      "allowed_sources": ["aadhaar", "marksheet", "other_certificate"],
+      "synonyms": [
+        "date of birth", "dob", "birth date", "date of birth (dd/mm/yyyy)",
+        "जन्म तिथि", "जन्म दिनांक", "जन्म तारीख"
+      ],
+      "exclude": ["issue", "issued", "valid", "जारी"]
+    },
+    "gender": {
+      "en": "Gender",
+      "hi": "लिंग",
+      "type": "choice",
+      "options": ["Male", "Female", "Other", "पुरुष", "महिला", "अन्य"],
+      "derived": false,
+      "allowed_sources": ["aadhaar", "marksheet", "other_certificate"],
+      "synonyms": ["gender", "sex", "लिंग"],
+      "exclude": []
+    },
+    "category": {
+      "en": "Category",
+      "hi": "वर्ग",
+      "type": "choice",
+      "options": ["General", "OBC", "SC", "ST", "EWS", "सामान्य", "अन्य पिछड़ा वर्ग", "अनुसूचित जाति", "अनुसूचित जनजाति"],
+      "derived": false,
+      "allowed_sources": ["income_certificate", "residence_certificate", "other_certificate"],
+      "synonyms": ["category", "caste category", "social category", "caste", "वर्ग", "श्रेणी", "जाति"],
+      "exclude": ["income", "आय"]
+    },
+    "religion": {
+      "en": "Religion",
+      "hi": "धर्म",
+      "type": "text",
+      "derived": false,
+      "allowed_sources": ["other_certificate"],
+      "synonyms": ["religion", "धर्म"],
+      "exclude": []
+    },
+    "nationality": {
+      "en": "Nationality",
+      "hi": "राष्ट्रीयता",
+      "type": "text",
+      "derived": false,
+      "allowed_sources": ["aadhaar", "other_certificate"],
+      "synonyms": ["nationality", "राष्ट्रीयता"],
+      "exclude": []
+    },
+    "aadhaar_number": {
+      "en": "Aadhaar Number",
+      "hi": "आधार संख्या",
+      "type": "aadhaar",
+      "derived": false,
+      "allowed_sources": ["aadhaar"],
+      "synonyms": ["aadhaar number", "aadhar number", "aadhaar no", "aadhar no", "aadhaar", "uid number", "आधार संख्या", "आधार नंबर", "आधार"],
+      "exclude": []
+    },
+    "mobile": {
+      "en": "Mobile Number",
+      "hi": "मोबाइल नंबर",
+      "type": "phone",
+      "derived": false,
+      "allowed_sources": ["aadhaar", "income_certificate", "residence_certificate", "marksheet", "other_certificate"],
+      "synonyms": ["mobile number", "mobile no", "mobile", "phone number", "phone no", "contact number", "contact no", "मोबाइल नंबर", "मोबाइल", "फोन नंबर"],
+      "exclude": ["landline"]
+    },
+    "email": {
+      "en": "Email Address",
+      "hi": "ईमेल पता",
+      "type": "email",
+      "derived": false,
+      "allowed_sources": ["aadhaar", "income_certificate", "residence_certificate", "marksheet", "other_certificate"],
+      "synonyms": ["email address", "email id", "e-mail", "email", "ईमेल", "ई-मेल"],
+      "exclude": []
+    },
+    "address": {
+      "en": "Address",
+      "hi": "पता",
+      "type": "address",
+      "derived": false,
+      "allowed_sources": ["aadhaar", "residence_certificate", "income_certificate", "other_certificate"],
+      "synonyms": [
+        "permanent address", "residential address", "communication address",
+        "residence address", "address", "पता", "स्थायी पता", "निवास पता", "आवासीय पता"
+      ],
+      "exclude": ["email", "e-mail", "ईमेल", "ip address", "office address"]
+    },
+    "district": {
+      "en": "District",
+      "hi": "जिला",
+      "type": "text",
+      "derived": false,
+      "allowed_sources": ["aadhaar", "residence_certificate", "income_certificate", "other_certificate"],
+      "synonyms": ["district", "जिला"],
+      "exclude": []
+    },
+    "state": {
+      "en": "State",
+      "hi": "राज्य",
+      "type": "text",
+      "derived": false,
+      "allowed_sources": ["aadhaar", "residence_certificate", "income_certificate", "other_certificate"],
+      "synonyms": ["state", "राज्य", "प्रदेश"],
+      "exclude": ["statement"]
+    },
+    "pincode": {
+      "en": "PIN Code",
+      "hi": "पिन कोड",
+      "type": "pincode",
+      "derived": false,
+      "allowed_sources": ["aadhaar", "residence_certificate", "income_certificate", "other_certificate"],
+      "synonyms": ["pin code", "pincode", "postal code", "zip code", "पिन कोड", "डाक सूचकांक"],
+      "exclude": []
+    },
+    "school_name": {
+      "en": "School / Institution",
+      "hi": "विद्यालय / संस्थान",
+      "type": "text",
+      "derived": false,
+      "allowed_sources": ["marksheet", "other_certificate"],
+      "synonyms": ["school name", "name of school", "school", "institution", "institution name", "college", "college name", "विद्यालय", "विद्यालय का नाम", "संस्थान", "स्कूल"],
+      "exclude": ["board", "university", "बोर्ड", "विश्वविद्यालय"]
+    },
+    "board_name": {
+      "en": "Board / University",
+      "hi": "बोर्ड / विश्वविद्यालय",
+      "type": "text",
+      "derived": false,
+      "allowed_sources": ["marksheet", "other_certificate"],
+      "synonyms": ["board", "board name", "board/university", "university", "examining board", "board of examination", "बोर्ड", "विश्वविद्यालय", "परीक्षा बोर्ड"],
+      "exclude": ["school"]
+    },
+    "roll_number": {
+      "en": "Roll Number",
+      "hi": "अनुक्रमांक",
+      "type": "text",
+      "derived": false,
+      "allowed_sources": ["marksheet", "other_certificate"],
+      "synonyms": ["roll number", "roll no", "rollno", "registration number", "registration no", "enrolment number", "enrollment number", "अनुक्रमांक", "रोल नंबर", "पंजीकरण संख्या"],
+      "exclude": ["voter", "account"]
+    },
+    "exam_name": {
+      "en": "Examination",
+      "hi": "परीक्षा",
+      "type": "text",
+      "derived": false,
+      "allowed_sources": ["marksheet", "other_certificate"],
+      "synonyms": ["examination", "examination passed", "exam", "name of examination", "class", "standard", "परीक्षा", "परीक्षा का नाम", "कक्षा"],
+      "exclude": ["centre", "center", "केंद्र"]
+    },
+    "total_marks": {
+      "en": "Total / Maximum Marks",
+      "hi": "कुल / पूर्णांक",
+      "type": "number",
+      "derived": false,
+      "allowed_sources": ["marksheet"],
+      "synonyms": ["total marks", "maximum marks", "max marks", "full marks", "total", "कुल अंक", "पूर्णांक", "अधिकतम अंक"],
+      "exclude": []
+    },
+    "obtained_marks": {
+      "en": "Marks Obtained",
+      "hi": "प्राप्तांक",
+      "type": "number",
+      "derived": false,
+      "allowed_sources": ["marksheet"],
+      "synonyms": ["marks obtained", "obtained marks", "total obtained", "marks secured", "obtained", "प्राप्तांक", "प्राप्त अंक"],
+      "exclude": []
+    },
+    "percentage": {
+      "en": "Percentage",
+      "hi": "प्रतिशत",
+      "type": "number",
+      "derived": true,
+      "allowed_sources": ["marksheet"],
+      "synonyms": ["percentage", "percent", "percentage obtained", "प्रतिशत"],
+      "exclude": []
+    },
+    "annual_income": {
+      "en": "Annual Family Income",
+      "hi": "वार्षिक पारिवारिक आय",
+      "type": "number",
+      "derived": false,
+      "allowed_sources": ["income_certificate"],
+      "synonyms": ["annual family income", "annual income", "family income", "yearly income", "total annual income", "income", "वार्षिक आय", "वार्षिक पारिवारिक आय", "पारिवारिक आय", "आय"],
+      "exclude": ["source of income"]
+    },
+    "certificate_number": {
+      "en": "Certificate Number",
+      "hi": "प्रमाण पत्र संख्या",
+      "type": "text",
+      "derived": false,
+      "allowed_sources": ["income_certificate", "residence_certificate", "other_certificate"],
+      "synonyms": ["certificate number", "certificate no", "certificate no.", "certificate id", "प्रमाण पत्र संख्या", "प्रमाण पत्र क्रमांक"],
+      "exclude": ["application", "aadhaar"]
+    },
+    "issuing_authority": {
+      "en": "Issuing Authority",
+      "hi": "जारीकर्ता प्राधिकरण",
+      "type": "text",
+      "derived": false,
+      "allowed_sources": ["income_certificate", "residence_certificate", "other_certificate"],
+      "synonyms": ["issuing authority", "issued by", "authority", "issued authority", "जारीकर्ता", "जारीकर्ता प्राधिकरण", "जारी किया गया"],
+      "exclude": []
+    },
+    "issue_date": {
+      "en": "Date of Issue",
+      "hi": "जारी दिनांक",
+      "type": "date",
+      "derived": false,
+      "allowed_sources": ["income_certificate", "residence_certificate", "other_certificate"],
+      "synonyms": ["date of issue", "issue date", "issued date", "date", "जारी दिनांक", "जारी तिथि"],
+      "exclude": ["birth", "जन्म"]
+    },
+    "bank_name": {
+      "en": "Bank Name",
+      "hi": "बैंक का नाम",
+      "type": "text",
+      "derived": false,
+      "allowed_sources": ["other_certificate"],
+      "synonyms": ["bank name", "name of bank", "bank", "बैंक का नाम", "बैंक"],
+      "exclude": []
+    },
+    "account_number": {
+      "en": "Account Number",
+      "hi": "खाता संख्या",
+      "type": "digits",
+      "derived": false,
+      "allowed_sources": ["other_certificate"],
+      "synonyms": ["account number", "account no", "bank account number", "खाता संख्या", "खाता नंबर"],
+      "exclude": []
+    },
+    "ifsc_code": {
+      "en": "IFSC Code",
+      "hi": "आईएफएससी कोड",
+      "type": "text",
+      "derived": false,
+      "allowed_sources": ["other_certificate"],
+      "synonyms": ["ifsc code", "ifsc", "आईएफएससी कोड", "आईएफएससी"],
+      "exclude": []
+    }
+  },
+  "non_fillable": {
+    "keywords": [
+      "signature", "signature of applicant", "signature of student", "sign",
+      "photograph", "photo", "passport size photograph", "recent photograph",
+      "thumb impression", "left thumb impression", "seal", "office use",
+      "for office use only", "date of receipt",
+      "हस्ताक्षर", "हस्ताक्षर कर्ता", "फोटो", "फोटोग्राफ", "अंगूठे का निशान", "मोहर", "कार्यालय उपयोग हेतु"
+    ]
+  }
+}

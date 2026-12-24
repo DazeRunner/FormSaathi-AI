@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ t('processing_title') }} — {{ t('brand') }}{% endblock %}
+
+{% block content %}
+<section class="processing-wrap">
+  <div class="container">
+    <div class="fs-card processing-card" id="processingCard"
+         data-status-url="{{ url_for('upload.api_status') }}"
+         data-error-text="{{ t('processing_failed') }}"
+         data-network-text="{{ t('error_generic') }}">
+      <div id="processingLive" aria-live="polite">
+        <div class="spinner-ring" id="processingSpinner" role="status" aria-label="{{ t('processing_title') }}"></div>
+        <h1 class="h3 mb-2">{{ t('processing_title') }}</h1>
+        <p class="text-muted">{{ t('processing_lead') }}</p>
+
+        <div class="progress mt-4" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+             aria-valuenow="{{ progress.percent or 0 }}" id="processingProgress">
+          <div class="progress-bar" id="progressBar" style="width: {{ progress.percent or 3 }}%"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="progressMessage">{{ progress.message or t('processing_starting') }}</span>
+          <span id="progressPercent">{{ progress.percent or 0 }}%</span>
+        </div>
+
+        <ul class="stage-list" id="stageList">
+          <li data-stage="form"><span class="stage-dot">1</span>{{ t('stage_form') }}</li>
+          <li data-stage="fields"><span class="stage-dot">2</span>{{ t('stage_fields') }}</li>
+          <li data-stage="documents"><span class="stage-dot">3</span>{{ t('stage_docs') }}</li>
+          <li data-stage="mapping"><span class="stage-dot">4</span>{{ t('stage_mapping') }}</li>
+          <li data-stage="done"><span class="stage-dot">5</span>{{ t('stage_done') }}</li>
+        </ul>
+
+        <p class="processing-note">{{ t('processing_note') }}</p>
+      </div>
+
+      <div id="processingError" class="processing-error d-none" aria-live="assertive">
+        <div class="text-center mb-3">
+          <div class="fs-alert alert alert-danger mb-0" id="processingErrorMessage">{{ t('processing_failed') }}</div>
+        </div>
+        <div class="d-flex gap-2 justify-content-center flex-wrap mt-3">
+          <form method="post" action="{{ url_for('form_analysis.analyse') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-primary fs-btn">{{ t('retry') }}</button>
+          </form>
+          <a class="btn btn-outline-secondary fs-btn" href="{{ url_for('upload.upload_page') }}">{{ t('back_upload') }}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/processing.js') }}"></script>
+{% endblock %}

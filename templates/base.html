@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="{{ 'hi' if lang == 'hi' else 'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ t('brand') }} — {{ t('brand_tagline') }}{% endblock %}</title>
+  <meta name="description" content="{{ t('hero_lead') }}">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="{{ url_for('static', filename='images/logo.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="page-{{ page|default('app') }}">
+  <a class="skip-link" href="#main">{{ t('skip_link') }}</a>
+
+  <header class="site-header">
+    <nav class="navbar navbar-expand-lg" aria-label="{{ t('brand') }}">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('upload.index') }}">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="30" height="30" role="img" aria-hidden="true">
+              <rect x="5" y="3" width="19" height="26" rx="4" fill="#ffffff" opacity=".92"></rect>
+              <rect x="9" y="9" width="11" height="2.4" rx="1.2" fill="#1d4ed8"></rect>
+              <rect x="9" y="14" width="8" height="2.4" rx="1.2" fill="#93b4f5"></rect>
+              <rect x="9" y="19" width="10" height="2.4" rx="1.2" fill="#93b4f5"></rect>
+              <circle cx="24.5" cy="23.5" r="6.5" fill="#22c55e"></circle>
+              <path d="M21.4 23.6l2.1 2.1 4-4.2" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">{{ t('brand') }}</span>
+            <span class="brand-tagline d-none d-sm-block">{{ t('brand_tagline') }}</span>
+          </span>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="{{ t('nav_home') }}">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNav">
+          <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('upload.index') }}">{{ t('nav_home') }}</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('upload.upload_page') }}">{{ t('nav_start') }}</a></li>
+            {% if session_active and page in ['results', 'review', 'preview'] %}
+              <li class="nav-item"><a class="nav-link" href="{{ url_for('mapping.results') }}">{{ t('nav_results') }}</a></li>
+            {% endif %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('upload.index') }}#privacy">{{ t('nav_privacy') }}</a></li>
+            <li class="nav-item ms-lg-2">
+              <form method="post" action="{{ url_for('upload.language') }}" class="lang-switch" role="group" aria-label="{{ t('lang_label') }}">
+                <input type="hidden" name="next" value="{{ request.path }}">
+                <button type="submit" name="lang" value="en" class="lang-btn {{ 'is-active' if lang == 'en' else '' }}"
+                        aria-pressed="{{ 'true' if lang == 'en' else 'false' }}">EN</button>
+                <button type="submit" name="lang" value="hi" class="lang-btn {{ 'is-active' if lang == 'hi' else '' }}"
+                        aria-pressed="{{ 'true' if lang == 'hi' else 'false' }}">हिं</button>
+              </form>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  {% if session_expired %}
+    <div class="container mt-3">
+      <div class="alert alert-warning d-flex align-items-start gap-2" role="alert">
+        <span aria-hidden="true">⏱</span>
+        <div>{{ t('session_expired_notice') }}</div>
+      </div>
+    </div>
+  {% endif %}
+
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="row gy-3 align-items-start">
+        <div class="col-lg-5">
+          <div class="footer-brand">{{ t('brand') }}</div>
+          <p class="footer-text mb-0">{{ t('footer_disclaimer') }}</p>
+        </div>
+        <div class="col-lg-4">
+          <div class="footer-heading">{{ t('nav_privacy') }}</div>
+          <p class="footer-text mb-0">{{ t('footer_privacy', minutes=ttl_minutes) }}</p>
+        </div>
+        <div class="col-lg-3">
+          <div class="footer-heading">{{ t('footer_project') }}</div>
+          <p class="footer-text mb-0">{{ t('footer_note') }}</p>
+        </div>
+      </div>
+      <hr class="footer-rule">
+      <div class="footer-bottom">
+        <span>© {{ t('brand') }} · BTech CSE minor project</span>
+        <span>{{ t('footer_lang_note') }}</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "categories": {
+    "aadhaar": {
+      "label_en": "Identity Document (Aadhaar)",
+      "label_hi": "पहचान पत्र (आधार)",
+      "strong_keywords": {
+        "aadhaar": 3.0, "आधार": 3.0, "uidai": 3.0,
+        "unique identification authority": 3.0,
+        "government of india": 1.2, "भारत सरकार": 1.2,
+        "aadhaar number": 2.0, "आधार संख्या": 2.0
+      },
+      "weak_keywords": {
+        "year of birth": 1.0, "vid": 0.5, "male": 0.6, "female": 0.6,
+        "enrolment no": 0.6, "enrollment no": 0.6, "dob": 0.8,
+        "address": 0.6, "जन्म वर्ष": 1.0, "पुरुष": 0.6, "महिला": 0.6
+      },
+      "negative_keywords": {
+        "income certificate": -2.0, "marksheet": -3.0, "residence certificate": -2.0,
+        "school": -1.0, "board of school education": -2.0
+      },
+      "min_score": 3.2,
+      "extract": ["applicant_name", "date_of_birth", "gender", "address", "aadhaar_number"],
+      "label_map": {
+        "applicant_name": ["name", "नाम"],
+        "date_of_birth": ["date of birth", "dob", "year of birth", "जन्म तिथि", "जन्म वर्ष"],
+        "gender": ["gender", "sex", "लिंग"],
+        "address": ["address", "पता"],
+        "aadhaar_number": ["aadhaar number", "aadhaar no", "आधार संख्या", "आधार नंबर", "your aadhaar no"]
+      },
+      "address_labels": ["address", "पता"],
+      "max_value_length": 300
+    },
+    "marksheet": {
+      "label_en": "Educational Marksheet",
+      "label_hi": "शैक्षणिक अंकतालिका",
+      "strong_keywords": {
+        "marks obtained": 3.0, "maximum marks": 3.0, "max marks": 2.5,
+        "marksheet": 3.0, "mark sheet": 3.0, "अंकतालिका": 3.0,
+        "board of school education": 2.5, "secondary school": 2.0,
+        "senior secondary": 1.8, "high school": 1.8,
+        "roll no": 2.0, "roll number": 2.0, "subject": 1.2,
+        "माध्यमिक शिक्षा": 2.0, "प्राप्तांक": 2.5, "अनुक्रमांक": 2.0,
+        "परीक्षा परिणाम": 2.0
+      },
+      "weak_keywords": {
+        "examination": 1.0, "result": 0.8, "grade": 0.8, "total": 0.8,
+        "pass": 0.4, "division": 0.6, "session": 0.4, "परीक्षा": 1.0,
+        "कुल": 0.6, "श्रेणी": 0.5
+      },
+      "negative_keywords": {
+        "income certificate": -2.0, "annual income": -2.0,
+        "aadhaar": -1.0, "residence certificate": -1.5, "prescribed authority": -1.0
+      },
+      "min_score": 3.5,
+      "extract": ["applicant_name", "father_name", "mother_name", "school_name", "board_name", "roll_number", "exam_name", "total_marks", "obtained_marks", "percentage", "date_of_birth"],
+      "label_map": {
+        "applicant_name": ["student name", "name of student", "candidate name", "name of candidate", "name", "छात्र का नाम", "नाम"],
+        "father_name": ["father's name", "father name", "name of father", "पिता का नाम"],
+        "mother_name": ["mother's name", "mother name", "माता का नाम"],
+        "school_name": ["school", "school name", "name of school", "institution", "विद्यालय", "विद्यालय का नाम"],
+        "board_name": ["board", "board of school education", "board of education", "university", "बोर्ड", "विश्वविद्यालय"],
+        "roll_number": ["roll no", "roll number", "rollno", "registration no", "अनुक्रमांक", "रोल नंबर"],
+        "exam_name": ["examination", "examination passed", "exam", "class", "परीक्षा", "कक्षा"],
+        "total_marks": ["total marks", "maximum marks", "max marks", "full marks", "कुल अंक", "पूर्णांक"],
+        "obtained_marks": ["marks obtained", "obtained marks", "total obtained", "marks secured", "प्राप्तांक"],
+        "percentage": ["percentage", "percent", "प्रतिशत"],
+        "date_of_birth": ["date of birth", "dob", "जन्म तिथि"]
+      },
+      "max_value_length": 300
+    },
+    "income_certificate": {
+      "label_en": "Income Certificate",
+      "label_hi": "आय प्रमाण पत्र",
+      "strong_keywords": {
+        "income certificate": 4.0, "annual income": 3.0, "आय प्रमाण पत्र": 4.0,
+        "वार्षिक आय": 3.0, "family income": 2.2, "पारिवारिक आय": 2.2,
+        "tehsildar": 2.0, "तहसीलदार": 2.0,
+        "sub divisional magistrate": 2.0, "revenue department": 2.0,
+        "राजस्व विभाग": 2.0, "income from all sources": 2.5
+      },
+      "weak_keywords": {
+        "certificate no": 1.0, "issued": 0.4, "valid": 0.4, "months": 0.3,
+        "applicant": 0.8, "आवेदक": 0.8, "प्रमाण पत्र": 0.8
+      },
+      "negative_keywords": {
+        "marksheet": -2.0, "residence certificate": -1.5, "aadhaar": -0.8,
+        "school": -1.0
+      },
+      "min_score": 3.8,
+      "extract": ["applicant_name", "father_name", "annual_income", "certificate_number", "issuing_authority", "issue_date", "address"],
+      "label_map": {
+        "applicant_name": ["name of applicant", "applicant name", "name", "आवेदक का नाम", "नाम"],
+        "father_name": ["father's name", "father name", "पिता का नाम"],
+        "annual_income": ["annual income", "total annual income", "annual family income", "income", "वार्षिक आय", "कुल वार्षिक आय", "पारिवारिक आय"],
+        "certificate_number": ["certificate number", "certificate no", "certificate no.", "प्रमाण पत्र संख्या", "प्रमाण पत्र क्रमांक"],
+        "issuing_authority": ["issuing authority", "issued by", "authority", "जारीकर्ता", "जारी किया गया"],
+        "issue_date": ["date of issue", "issue date", "जारी दिनांक"],
+        "address": ["address", "पता"]
+      },
+      "address_labels": ["address", "पता"],
+      "max_value_length": 300
+    },
+    "residence_certificate": {
+      "label_en": "Residence Certificate",
+      "label_hi": "निवास प्रमाण पत्र",
+      "strong_keywords": {
+        "residence certificate": 4.0, "residential certificate": 4.0,
+        "domicile": 3.0, "निवास प्रमाण पत्र": 4.0, "मूल निवास": 3.0,
+        "permanent resident": 3.0, "रहवास": 2.0, "निवासी": 1.8,
+        "tehsildar": 1.5, "तहसीलदार": 1.5
+      },
+      "weak_keywords": {
+        "address": 0.6, "ward": 0.5, "district": 0.4, "पता": 0.6,
+        "certificate no": 0.8, "प्रमाण पत्र": 0.6
+      },
+      "negative_keywords": {
+        "income certificate": -2.0, "annual income": -1.5, "marksheet": -2.0
+      },
+      "min_score": 3.6,
+      "extract": ["applicant_name", "address", "district", "state", "certificate_number", "issuing_authority", "issue_date"],
+      "label_map": {
+        "applicant_name": ["name", "name of applicant", "applicant name", "नाम", "आवेदक का नाम"],
+        "address": ["address", "residential address", "पता", "निवास पता"],
+        "district": ["district", "जिला"],
+        "state": ["state", "राज्य"],
+        "certificate_number": ["certificate number", "certificate no", "प्रमाण पत्र संख्या"],
+        "issuing_authority": ["issuing authority", "issued by", "authority", "जारीकर्ता"],
+        "issue_date": ["date of issue", "issue date", "जारी दिनांक"]
+      },
+      "address_labels": ["address", "residential address", "पता", "निवास पता"],
+      "max_value_length": 300
+    },
+    "other_certificate": {
+      "label_en": "Other Certificate",
+      "label_hi": "अन्य प्रमाण पत्र",
+      "strong_keywords": {
+        "certificate": 1.5, "प्रमाण पत्र": 1.5, "certificate no": 1.2,
+        "issued by": 1.2, "prescribed authority": 1.2, "hereby certify": 1.5,
+        "एतद्द्वारा प्रमाणित": 1.5
+      },
+      "weak_keywords": {
+        "authority": 0.4, "office": 0.3, "district": 0.2, "date": 0.2
+      },
+      "negative_keywords": {
+        "marks obtained": -2.0, "maximum marks": -2.0
+      },
+      "min_score": 2.2,
+      "extract": ["applicant_name", "address", "certificate_number", "issuing_authority", "issue_date"],
+      "label_map": {
+        "applicant_name": ["name", "name of applicant", "applicant name", "नाम"],
+        "address": ["address", "पता"],
+        "certificate_number": ["certificate number", "certificate no", "प्रमाण पत्र संख्या"],
+        "issuing_authority": ["issuing authority", "issued by", "authority", "जारीकर्ता"],
+        "issue_date": ["date of issue", "issue date", "जारी दिनांक"]
+      },
+      "address_labels": ["address", "पता"],
+      "max_value_length": 200
+    }
+  },
+  "fallback_category": "unknown",
+  "unknown_label_en": "Unrecognised document",
+  "unknown_label_hi": "अपरिचित दस्तावेज़"
+}

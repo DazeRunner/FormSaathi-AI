@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ t('error_title') }} — {{ t('brand') }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="fs-card error-card">
+    <div class="error-code">{{ code }}</div>
+    <h1 class="h4 mt-2">{{ t('error_title') }}</h1>
+    <p class="text-muted">{{ message }}</p>
+    <div class="d-flex gap-2 justify-content-center flex-wrap mt-4">
+      <a class="btn btn-primary fs-btn" href="{{ url_for('upload.index') }}">{{ t('nav_home') }}</a>
+      <a class="btn btn-outline-secondary fs-btn" href="{{ url_for('upload.upload_page') }}">{{ t('nav_start') }}</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

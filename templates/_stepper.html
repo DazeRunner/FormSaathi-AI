@@ -1,0 +1,14 @@
+<ol class="fs-steps" aria-label="{{ t('stepper_label') }}">
+  <li class="fs-step {{ 'is-active' if step == 1 else ('is-done' if step and step > 1 else '') }}">
+    <span class="fs-step-number">1</span>
+    <span class="fs-step-label">{{ t('step_form') }}</span>
+  </li>
+  <li class="fs-step {{ 'is-active' if step == 2 else ('is-done' if step and step > 2 else '') }}">
+    <span class="fs-step-number">2</span>
+    <span class="fs-step-label">{{ t('step_docs') }}</span>
+  </li>
+  <li class="fs-step {{ 'is-active' if step == 3 else ('is-done' if step and step > 3 else '') }}">
+    <span class="fs-step-number">3</span>
+    <span class="fs-step-label">{{ t('step_analyse') }}</span>
+  </li>
+</ol>

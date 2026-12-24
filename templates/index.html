@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% block title %}{{ t('brand') }} — {{ t('hero_title') }}{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-glow hero-glow-a" aria-hidden="true"></div>
+  <div class="hero-glow hero-glow-b" aria-hidden="true"></div>
+  <div class="container position-relative">
+    <div class="row align-items-center gy-5">
+      <div class="col-lg-6">
+        <span class="hero-badge">
+          <span class="dot" aria-hidden="true"></span>{{ t('hero_badge') }}
+        </span>
+        <h1 class="hero-title">{{ t('hero_title') }}</h1>
+        <p class="hero-lead">{{ t('hero_lead') }}</p>
+        <div class="d-flex flex-wrap gap-3 mt-4">
+          <a class="btn btn-light btn-lg fs-btn fs-btn-hero" href="{{ url_for('upload.upload_page') }}">
+            {{ t('hero_cta') }}
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </a>
+          <a class="btn btn-outline-light btn-lg fs-btn" href="#how-it-works">{{ t('hero_secondary') }}</a>
+        </div>
+        <p class="hero-note">{{ t('hero_note') }}</p>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="hero-panel" aria-hidden="true">
+          <div class="hero-panel-head">
+            <span class="dot dot-red"></span><span class="dot dot-amber"></span><span class="dot dot-green"></span>
+            <span class="hero-panel-title">{{ t('hero_panel_title') }}</span>
+          </div>
+          <div class="hero-doc">
+            <div class="hero-doc-line w-70"></div>
+            <div class="hero-doc-line w-90"></div>
+            <div class="hero-doc-line w-60"></div>
+          </div>
+          <div class="hero-map">
+            <div class="hero-map-row">
+              <span class="hero-chip">{{ t('field_name') }}</span>
+              <span class="hero-arrow">→</span>
+              <span class="hero-value">{{ t('demo_name') }}</span>
+            </div>
+            <div class="hero-map-row">
+              <span class="hero-chip">{{ t('field_income') }}</span>
+              <span class="hero-arrow">→</span>
+              <span class="hero-value">₹ 1,20,000</span>
+            </div>
+            <div class="hero-map-row">
+              <span class="hero-chip">{{ t('field_dob') }}</span>
+              <span class="hero-arrow">→</span>
+              <span class="hero-value">15/08/2008</span>
+            </div>
+          </div>
+          <div class="hero-status">
+            <span class="badge-status badge-uncertain">{{ t('status_review') }}</span>
+            <span class="hero-status-text">{{ t('hero_panel_note') }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <span class="hero-stat-value">{{ t('stat_docs_value') }}</span>
+        <span class="hero-stat-label">{{ t('stat_docs_label') }}</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-value">{{ t('stat_langs_value') }}</span>
+        <span class="hero-stat-label">{{ t('stat_langs_label') }}</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-value">{{ t('stat_login_value') }}</span>
+        <span class="hero-stat-label">{{ t('stat_login_label') }}</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-value">{{ t('stat_ttl_value', minutes=ttl_minutes) }}</span>
+        <span class="hero-stat-label">{{ t('stat_ttl_label') }}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="how-it-works">
+  <div class="container">
+    <div class="section-head text-center">
+      <span class="eyebrow">{{ t('how_eyebrow') }}</span>
+      <h2>{{ t('how_title') }}</h2>
+      <p>{{ t('how_lead') }}</p>
+    </div>
+    <div class="row g-4">
+      {% set steps = [
+        ('1', 'how_step1_title', 'how_step1_text'),
+        ('2', 'how_step2_title', 'how_step2_text'),
+        ('3', 'how_step3_title', 'how_step3_text'),
+        ('4', 'how_step4_title', 'how_step4_text'),
+        ('5', 'how_step5_title', 'how_step5_text')
+      ] %}
+      {% for number, title_key, text_key in steps %}
+        <div class="col-md-6 col-lg-4">
+          <article class="fs-card step-card h-100">
+            <span class="step-number">{{ number }}</span>
+            <h3 class="step-title">{{ t(title_key) }}</h3>
+            <p class="step-text">{{ t(text_key) }}</p>
+          </article>
+        </div>
+      {% endfor %}
+      <div class="col-md-6 col-lg-4">
+        <article class="fs-card step-card step-card-accent h-100">
+          <span class="step-number">{{ t('how_step_note_number') }}</span>
+          <h3 class="step-title">{{ t('how_note_title') }}</h3>
+          <p class="step-text">{{ t('how_note_text') }}</p>
+          <a class="btn btn-primary fs-btn mt-2" href="{{ url_for('upload.upload_page') }}">{{ t('hero_cta') }}</a>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="documents">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">{{ t('docs_eyebrow') }}</span>
+      <h2>{{ t('docs_title') }}</h2>
+      <p>{{ t('docs_lead') }}</p>
+    </div>
+    <div class="row g-4">
+      {% set docs = [
+        ('doc_aadhaar_title', 'doc_aadhaar_text', 'ID'),
+        ('doc_marksheet_title', 'doc_marksheet_text', 'EDU'),
+        ('doc_income_title', 'doc_income_text', 'INC'),
+        ('doc_residence_title', 'doc_residence_text', 'RES')
+      ] %}
+      {% for title_key, text_key, tag in docs %}
+        <div class="col-sm-6 col-lg-3">
+          <article class="doc-card h-100">
+            <span class="doc-tag">{{ tag }}</span>
+            <h3 class="doc-title">{{ t(title_key) }}</h3>
+            <p class="doc-text">{{ t(text_key) }}</p>
+          </article>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="doc-note mt-4">
+      <strong>{{ t('doc_other_title') }}:</strong> {{ t('doc_other_text') }}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="privacy">
+  <div class="container">
+    <div class="row g-5 align-items-start">
+      <div class="col-lg-5">
+        <span class="eyebrow">{{ t('privacy_eyebrow') }}</span>
+        <h2>{{ t('privacy_title') }}</h2>
+        <p class="section-text">{{ t('privacy_lead') }}</p>
+        <div class="privacy-shield" aria-hidden="true">
+          <svg width="56" height="56" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6l7-3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path>
+            <path d="M8.8 12.2l2.2 2.2 4.3-4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <div>
+            <strong>{{ t('privacy_shield_title') }}</strong>
+            <p class="mb-0">{{ t('privacy_shield_text') }}</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <ul class="privacy-list">
+          <li><span class="privacy-check" aria-hidden="true">✓</span>{{ t('privacy_p1') }}</li>
+          <li><span class="privacy-check" aria-hidden="true">✓</span>{{ t('privacy_p2') }}</li>
+          <li><span class="privacy-check" aria-hidden="true">✓</span>{{ t('privacy_p3') }}</li>
+          <li><span class="privacy-check" aria-hidden="true">✓</span>{{ t('privacy_p4', minutes=ttl_minutes) }}</li>
+          <li><span class="privacy-check" aria-hidden="true">✓</span>{{ t('privacy_p5') }}</li>
+          <li><span class="privacy-check" aria-hidden="true">✓</span>{{ t('privacy_p6') }}</li>
+        </ul>
+        <div class="privacy-note">{{ t('privacy_note') }}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-cta">
+  <div class="container">
+    <div class="cta-band">
+      <div>
+        <h2>{{ t('cta_title') }}</h2>
+        <p>{{ t('cta_text') }}</p>
+      </div>
+      <a class="btn btn-light btn-lg fs-btn" href="{{ url_for('upload.upload_page') }}">{{ t('cta_button') }}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
