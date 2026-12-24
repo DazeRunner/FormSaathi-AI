@@ -198,7 +198,7 @@ Flagging does not repair a corrupted label: if OCR mangles a Hindi label beyond 
 * Password-protected PDFs are rejected.
 * Path traversal is blocked; uploaded filenames are sanitised.
 * Anti-CSRF tokens protect every state-changing form.
-* Sessions expire after **30 minutes** of inactivity; a background thread removes abandoned sessions every 5 minutes.
+* Sessions expire after **30 minutes** of inactivity; sessions that are never finished are also removed after **30 minutes** even while active. A background thread sweeps every 5 minutes.
 * **Finish and delete** removes the uploaded form, supporting documents, previews, extracted values, review decisions and generated PDFs.
 * No external AI or paid APIs receive the documents; OCR and extraction run locally.
 
@@ -215,6 +215,7 @@ Environment variables (all optional):
 | `FORMSAATHI_SECRET_KEY` | random per process | Flask signing key for the anti-CSRF token |
 | `FORMSAATHI_TEMP_DIR` | `temporary_storage/` | Where session folders are created |
 | `FORMSAATHI_SESSION_TTL_MINUTES` | `30` | Idle session lifetime |
+| `FORMSAATHI_UNFINISHED_SESSION_TTL_MINUTES` | `30` | Maximum lifetime of a session that never finishes (even while active) |
 | `FORMSAATHI_CLEANUP_INTERVAL` | `300` | Cleanup thread interval (seconds) |
 | `FORMSAATHI_MAX_FILE_BYTES` | `15728640` (15 MB) | Per-file upload limit |
 | `FORMSAATHI_MAX_REQUEST_BYTES` | `31457280` (30 MB) | Whole-request limit |

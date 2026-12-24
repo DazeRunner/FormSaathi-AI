@@ -42,6 +42,7 @@ def create_app(config_object=app_config.Config) -> Flask:
     storage = TempStorage(
         root=app.config["TEMP_ROOT"],
         ttl_minutes=app.config["SESSION_TTL_MINUTES"],
+        unfinished_ttl_minutes=app.config["UNFINISHED_SESSION_TTL_MINUTES"],
         max_file_bytes=app.config["MAX_FILE_BYTES"],
         max_pdf_pages=app.config["MAX_PDF_PAGES"],
         max_image_pixels=app.config["MAX_IMAGE_PIXELS"],

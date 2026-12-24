@@ -62,6 +62,9 @@ class Config:
 
     # --- Session privacy --------------------------------------------------
     SESSION_TTL_MINUTES = _env_int("FORMSAATHI_SESSION_TTL_MINUTES", 30)
+    # Sessions that never reach a finished state are also removed after this
+    # many minutes, even if they keep receiving requests.
+    UNFINISHED_SESSION_TTL_MINUTES = _env_int("FORMSAATHI_UNFINISHED_SESSION_TTL_MINUTES", 30)
     CLEANUP_INTERVAL_SECONDS = _env_int("FORMSAATHI_CLEANUP_INTERVAL", 300)
     SESSION_COOKIE_NAME = "fs_session"
     # Turn this on when the app is served over HTTPS.
