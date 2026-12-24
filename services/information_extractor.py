@@ -23,6 +23,12 @@ DOB_RE = re.compile(
     r"\b(\d{1,2}[/\-.]\d{1,2}[/\-.]\d{2,4}|\d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\s+\d{4})\b",
     re.IGNORECASE,
 )
+EMAIL_RE = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
+PHONE_RE = re.compile(r"(?<!\d)(?:\+?91[\s\-]?)?[6-9]\d{4}[\s\-]?\d{5}(?!\d)")
+DECLARATION_RE = re.compile(
+    r"(?:\bdeclare\b|\bdeclaration\b|घोषणा|घोषित)[^\n]*?(?:\btrue\b|\bcorrect\b|सत्य|सही)",
+    re.IGNORECASE,
+)
 TOTAL_ROW_RE = re.compile(
     r"^(?:grand\s+)?total\s*[:\-]?\s*(\d{2,4})\s+(\d{2,4})$", re.IGNORECASE
 )
@@ -185,6 +191,45 @@ def _find_address_block(lines: list[dict], labels: list[str], used_lines: set[in
     return None
 
 
+def _find_contact_fallback(lines: list[dict], key: str, used_lines: set[int]) -> dict | None:
+    """Find a mobile number or email address without a printed label."""
+    regex = {"email": EMAIL_RE, "mobile": PHONE_RE}.get(key)
+    if regex is None:
+        return None
+    for index, line in enumerate(lines):
+        if index in used_lines:
+            continue
+        raw = _line_text(line)
+        match = regex.search(raw)
+        if not match:
+            continue
+        used_lines.add(index)
+        return {
+            "value": match.group(0),
+            "confidence": 0.72,
+            "snippet": raw,
+            "page": line.get("page", 0),
+            "method": "regex",
+        }
+    return None
+
+
+def _find_declaration(lines: list[dict]) -> dict | None:
+    """Return a tick value only when a document prints a true declaration."""
+    for line in lines:
+        raw = _line_text(line)
+        if raw and DECLARATION_RE.search(raw):
+            return {
+                "value": "Yes",
+                "confidence": 0.72,
+                "snippet": raw,
+                "page": line.get("page", 0),
+                "method": "regex",
+                "note": "A declaration is printed on this document; confirm before ticking the form.",
+            }
+    return None
+
+
 def _page_of(lines: list[dict], index: int) -> int:
     return int(lines[index].get("page", 0)) if index < len(lines) else 0
 
@@ -259,6 +304,13 @@ def _extract_aadhaar(lines, wanted, rules, warnings):
         if found:
             values["address"] = {**found, "origin": "extracted"}
 
+    for key in ("mobile", "email"):
+        if key not in wanted:
+            continue
+        found = _find_labeled_value(lines, labels.get(key, []), 60, used) or _find_contact_fallback(lines, key, used)
+        if found:
+            values[key] = {**found, "origin": "extracted"}
+
     if "aadhaar_number" in wanted:
         text = "\n".join(_line_text(line) for line in lines)
         masked = AADHAAR_MASKED_RE.search(text)
@@ -296,6 +348,13 @@ def _extract_marksheet(lines, wanted, rules, warnings):
         if key not in wanted:
             continue
         found = _find_labeled_value(lines, labels.get(key, []), max_len if key not in ("applicant_name", "father_name", "mother_name") else 90, used)
+        if found:
+            values[key] = {**found, "origin": "extracted"}
+
+    for key in ("mobile", "email"):
+        if key not in wanted:
+            continue
+        found = _find_labeled_value(lines, labels.get(key, []), 60, used) or _find_contact_fallback(lines, key, used)
         if found:
             values[key] = {**found, "origin": "extracted"}
 
@@ -404,10 +463,10 @@ def _extract_certificate(lines, wanted, rules, category):
     labels = spec.get("label_map", {})
     max_len = spec.get("max_value_length", 300)
 
-    for key in ("applicant_name", "father_name", "district", "state", "certificate_number", "issuing_authority", "issue_date"):
+    for key in ("applicant_name", "father_name", "district", "state", "certificate_number", "issuing_authority", "issue_date", "mobile", "email", "category"):
         if key not in wanted:
             continue
-        limit = 90 if key in ("applicant_name", "father_name") else 120
+        limit = 90 if key in ("applicant_name", "father_name", "mobile", "email", "category") else 120
         found = _find_labeled_value(lines, labels.get(key, []), limit, used)
         if found:
             if key == "issue_date":
@@ -422,6 +481,18 @@ def _extract_certificate(lines, wanted, rules, category):
         found = _find_address_block(lines, spec.get("address_labels", ["address"]), used, max_len)
         if found:
             values["address"] = {**found, "origin": "extracted"}
+
+    for key in ("mobile", "email"):
+        if key not in wanted or key in values:
+            continue
+        found = _find_contact_fallback(lines, key, used)
+        if found:
+            values[key] = {**found, "origin": "extracted"}
+
+    if "declaration" in wanted and "declaration" not in values:
+        found = _find_declaration(lines)
+        if found:
+            values["declaration"] = {**found, "origin": "extracted"}
 
     if category == "income_certificate" and "annual_income" in wanted:
         found = _find_labeled_value(lines, labels.get("annual_income", []), 40, used)

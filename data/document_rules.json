@@ -20,13 +20,15 @@
         "school": -1.0, "board of school education": -2.0
       },
       "min_score": 3.2,
-      "extract": ["applicant_name", "date_of_birth", "gender", "address", "aadhaar_number"],
+      "extract": ["applicant_name", "date_of_birth", "gender", "address", "aadhaar_number", "mobile", "email"],
       "label_map": {
         "applicant_name": ["name", "नाम"],
         "date_of_birth": ["date of birth", "dob", "year of birth", "जन्म तिथि", "जन्म वर्ष"],
         "gender": ["gender", "sex", "लिंग"],
         "address": ["address", "पता"],
-        "aadhaar_number": ["aadhaar number", "aadhaar no", "आधार संख्या", "आधार नंबर", "your aadhaar no"]
+        "aadhaar_number": ["aadhaar number", "aadhaar no", "आधार संख्या", "आधार नंबर", "your aadhaar no"],
+        "mobile": ["mobile number", "mobile no", "mobile", "phone number", "contact number", "मोबाइल नंबर", "मोबाइल", "फोन नंबर"],
+        "email": ["email address", "email id", "email", "e-mail", "ईमेल", "ई-मेल"]
       },
       "address_labels": ["address", "पता"],
       "max_value_length": 300
@@ -53,7 +55,7 @@
         "aadhaar": -1.0, "residence certificate": -1.5, "prescribed authority": -1.0
       },
       "min_score": 3.5,
-      "extract": ["applicant_name", "father_name", "mother_name", "school_name", "board_name", "roll_number", "exam_name", "total_marks", "obtained_marks", "percentage", "date_of_birth"],
+      "extract": ["applicant_name", "father_name", "mother_name", "school_name", "board_name", "roll_number", "exam_name", "total_marks", "obtained_marks", "percentage", "date_of_birth", "mobile", "email"],
       "label_map": {
         "applicant_name": ["student name", "name of student", "candidate name", "name of candidate", "name", "छात्र का नाम", "नाम"],
         "father_name": ["father's name", "father name", "name of father", "पिता का नाम"],
@@ -65,7 +67,9 @@
         "total_marks": ["total marks", "maximum marks", "max marks", "full marks", "कुल अंक", "पूर्णांक"],
         "obtained_marks": ["marks obtained", "obtained marks", "total obtained", "marks secured", "प्राप्तांक"],
         "percentage": ["percentage", "percent", "प्रतिशत"],
-        "date_of_birth": ["date of birth", "dob", "जन्म तिथि"]
+        "date_of_birth": ["date of birth", "dob", "जन्म तिथि"],
+        "mobile": ["mobile number", "mobile no", "mobile", "phone number", "contact number", "मोबाइल नंबर", "मोबाइल", "फोन नंबर"],
+        "email": ["email address", "email id", "email", "e-mail", "ईमेल", "ई-मेल"]
       },
       "max_value_length": 300
     },
@@ -88,7 +92,7 @@
         "school": -1.0
       },
       "min_score": 3.8,
-      "extract": ["applicant_name", "father_name", "annual_income", "certificate_number", "issuing_authority", "issue_date", "address"],
+      "extract": ["applicant_name", "father_name", "annual_income", "certificate_number", "issuing_authority", "issue_date", "address", "category", "mobile", "email", "declaration"],
       "label_map": {
         "applicant_name": ["name of applicant", "applicant name", "name", "आवेदक का नाम", "नाम"],
         "father_name": ["father's name", "father name", "पिता का नाम"],
@@ -96,7 +100,10 @@
         "certificate_number": ["certificate number", "certificate no", "certificate no.", "प्रमाण पत्र संख्या", "प्रमाण पत्र क्रमांक"],
         "issuing_authority": ["issuing authority", "issued by", "authority", "जारीकर्ता", "जारी किया गया"],
         "issue_date": ["date of issue", "issue date", "जारी दिनांक"],
-        "address": ["address", "पता"]
+        "address": ["address", "पता"],
+        "category": ["category", "caste category", "social category", "वर्ग", "श्रेणी"],
+        "mobile": ["mobile number", "mobile no", "mobile", "phone number", "contact number", "मोबाइल नंबर", "मोबाइल", "फोन नंबर"],
+        "email": ["email address", "email id", "email", "e-mail", "ईमेल", "ई-मेल"]
       },
       "address_labels": ["address", "पता"],
       "max_value_length": 300
@@ -118,7 +125,7 @@
         "income certificate": -2.0, "annual income": -1.5, "marksheet": -2.0
       },
       "min_score": 3.6,
-      "extract": ["applicant_name", "address", "district", "state", "certificate_number", "issuing_authority", "issue_date"],
+      "extract": ["applicant_name", "address", "district", "state", "certificate_number", "issuing_authority", "issue_date", "category", "mobile", "email", "declaration"],
       "label_map": {
         "applicant_name": ["name", "name of applicant", "applicant name", "नाम", "आवेदक का नाम"],
         "address": ["address", "residential address", "पता", "निवास पता"],
@@ -126,7 +133,10 @@
         "state": ["state", "राज्य"],
         "certificate_number": ["certificate number", "certificate no", "प्रमाण पत्र संख्या"],
         "issuing_authority": ["issuing authority", "issued by", "authority", "जारीकर्ता"],
-        "issue_date": ["date of issue", "issue date", "जारी दिनांक"]
+        "issue_date": ["date of issue", "issue date", "जारी दिनांक"],
+        "category": ["category", "caste category", "social category", "वर्ग", "श्रेणी"],
+        "mobile": ["mobile number", "mobile no", "mobile", "phone number", "contact number", "मोबाइल नंबर", "मोबाइल", "फोन नंबर"],
+        "email": ["email address", "email id", "email", "e-mail", "ईमेल", "ई-मेल"]
       },
       "address_labels": ["address", "residential address", "पता", "निवास पता"],
       "max_value_length": 300
@@ -146,13 +156,16 @@
         "marks obtained": -2.0, "maximum marks": -2.0
       },
       "min_score": 2.2,
-      "extract": ["applicant_name", "address", "certificate_number", "issuing_authority", "issue_date"],
+      "extract": ["applicant_name", "address", "certificate_number", "issuing_authority", "issue_date", "category", "mobile", "email", "declaration"],
       "label_map": {
         "applicant_name": ["name", "name of applicant", "applicant name", "नाम"],
         "address": ["address", "पता"],
         "certificate_number": ["certificate number", "certificate no", "प्रमाण पत्र संख्या"],
         "issuing_authority": ["issuing authority", "issued by", "authority", "जारीकर्ता"],
-        "issue_date": ["date of issue", "issue date", "जारी दिनांक"]
+        "issue_date": ["date of issue", "issue date", "जारी दिनांक"],
+        "category": ["category", "caste category", "social category", "वर्ग", "श्रेणी"],
+        "mobile": ["mobile number", "mobile no", "mobile", "phone number", "contact number", "मोबाइल नंबर", "मोबाइल", "फोन नंबर"],
+        "email": ["email address", "email id", "email", "e-mail", "ईमेल", "ई-मेल"]
       },
       "address_labels": ["address", "पता"],
       "max_value_length": 200

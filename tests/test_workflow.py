@@ -73,6 +73,16 @@ def test_full_workflow_with_digital_form(client):
     assert pincode["value"] == "411038"
     assert pincode["origin"] == "derived"
     assert pincode["status"] == "review"
+    by_key = {
+        item["canonical_key"]: item
+        for item in analysis["mapping"]
+        if item["canonical_key"]
+    }
+    assert by_key["mobile"]["value"] == "9876543210"
+    assert by_key["email"]["value"] == "aarav.sharma@example.com"
+    assert by_key["category"]["value"] == "General"
+    assert by_key["declaration"]["value"] == "Yes"
+    assert analysis["summary"]["missing"] == 0
 
     results = client.get("/results")
     assert results.status_code == 200
@@ -101,6 +111,11 @@ def test_full_workflow_with_digital_form(client):
     assert output["completed"] == "completed_form.pdf"
     assert output["method"] in ("coordinates", "mixed")
     assert len(output["placed"]) > 10
+    declaration_id = by_key["declaration"]["field_id"]
+    assert any(
+        item.get("field_id") == declaration_id and item.get("value") == "Yes"
+        for item in output["placed"]
+    ), "The declaration check box was not ticked."
 
     completed = client.get("/download/form")
     assert completed.status_code == 200
@@ -143,6 +158,7 @@ def test_fillable_pdf_uses_acroform_widgets(client):
             for widget in page.widgets() or []:
                 values[widget.field_name] = widget.field_value
     assert values["applicant_name"] == "Aarav Sharma"
+    assert values["mobile"] == "9876543210"
     assert values["percentage"] == "87.4"
 
 

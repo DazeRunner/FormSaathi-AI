@@ -74,11 +74,19 @@ def test_checkbox_row_marks_a_tick_box():
     field = fields[0]
     assert field["type"] == "checkbox"
     assert field["source"] == "checkbox"
-    assert field["canonical_key"] is None
+    assert field["canonical_key"] == "declaration"
     char_width = (bbox[2] - bbox[0]) / len(text)
     assert field["fill_rect"][0] == round(bbox[0] + char_width * text.index("[ ]") + 2, 2)
     assert field["fill_rect"][1] == bbox[1]
     assert field["fill_rect"][3] == bbox[3]
+
+
+def test_hindi_declaration_checkbox_is_matched():
+    text = "10. घोषणा: मैं घोषित करता/करती हूँ कि ऊपर दी गई जानकारी सत्य है। [ ]"
+    fields = _detect((text, [60, 300, 500, 312]))
+    assert len(fields) == 1
+    assert fields[0]["type"] == "checkbox"
+    assert fields[0]["canonical_key"] == "declaration"
 
 
 def test_section_headings_are_skipped_even_when_they_contain_a_label():

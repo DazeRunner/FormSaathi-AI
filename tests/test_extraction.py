@@ -247,6 +247,40 @@ def test_english_ocr_above_threshold_is_not_flagged():
     assert value["confidence"] > 0.6
 
 
+def test_contact_category_and_declaration_are_extracted_from_income_certificate():
+    lines = sample_lines("income_certificate.pdf")
+    text = "\n".join(line["text"] for line in lines)
+    result = information_extractor.extract(
+        text, lines, "income_certificate", ["mobile", "email", "category", "declaration"]
+    )
+    values = result["values"]
+    assert values["mobile"]["value"] == "+91 98765 43210"
+    assert values["email"]["value"] == "aarav.sharma@example.com"
+    assert values["category"]["value"] == "General"
+    assert values["declaration"]["value"] == "Yes"
+    assert values["declaration"]["origin"] == "extracted"
+    assert "confirm" in values["declaration"]["note"].lower()
+    assert all(value["origin"] == "extracted" for value in values.values())
+
+
+def test_mobile_and_email_are_found_without_labels():
+    text = "Contact +91 98765 43210\nWrite to aarav.sharma@example.com\n"
+    lines = text_lines(text)
+    result = information_extractor.extract(text, lines, "income_certificate", ["mobile", "email"])
+    values = result["values"]
+    assert values["mobile"]["value"] == "+91 98765 43210"
+    assert values["mobile"]["method"] == "regex"
+    assert values["email"]["value"] == "aarav.sharma@example.com"
+    assert values["email"]["method"] == "regex"
+
+
+def test_declaration_is_not_ticked_without_a_declaration_on_the_document():
+    text = "Annual Income: 120000\n"
+    lines = text_lines(text)
+    result = information_extractor.extract(text, lines, "income_certificate", ["declaration"])
+    assert "declaration" not in result["values"]
+
+
 def test_conflict_detection_ignores_formatting_only():
     candidates = [
         {"value": "15/08/2008", "doc_id": "a"},

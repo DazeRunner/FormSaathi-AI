@@ -180,6 +180,31 @@ def _place_text(page, item, value, font_path) -> dict:
         return {"ok": False, "reason": "Text could not be written at this position."}
 
 
+def _place_checkbox(page, item, value) -> dict:
+    """Draw a tick inside a detected check box."""
+    if str(value or "").strip().lower() not in TRUTHY:
+        return {"ok": False, "reason": "The check box value is not a tick or yes value."}
+    rect_data = item.get("fill_rect")
+    if not rect_data or len(rect_data) != 4:
+        return {"ok": False, "reason": "No safe place on the page was detected."}
+    if float(item.get("detection_confidence", 1.0)) < PLACEMENT_MIN_CONFIDENCE:
+        return {"ok": False, "reason": "Field placement confidence is too low."}
+    rect = fitz.Rect(*rect_data)
+    if rect.is_empty or rect.width < 4 or rect.height < 4:
+        return {"ok": False, "reason": "The available space on the form is too small."}
+    try:
+        start = fitz.Point(rect.x0 + rect.width * 0.18, rect.y0 + rect.height * 0.55)
+        corner = fitz.Point(rect.x0 + rect.width * 0.42, rect.y0 + rect.height * 0.82)
+        end = fitz.Point(rect.x0 + rect.width * 0.85, rect.y0 + rect.height * 0.18)
+        width = max(0.8, min(1.4, rect.height * 0.14))
+        page.draw_line(start, corner, color=(0.06, 0.06, 0.06), width=width)
+        page.draw_line(corner, end, color=(0.06, 0.06, 0.06), width=width)
+        return {"ok": True, "method": "tick", "font_size": None}
+    except Exception as exc:  # pragma: no cover - drawing failed
+        logger.warning("Check box placement failed: %s", exc.__class__.__name__)
+        return {"ok": False, "reason": "The check box could not be marked."}
+
+
 def _fill_coordinates(doc, mapping, decisions, font_path) -> tuple[list[dict], list[dict]]:
     placed, unplaced = [], []
     for item in mapping:
@@ -196,7 +221,10 @@ def _fill_coordinates(doc, mapping, decisions, font_path) -> tuple[list[dict], l
             )
             continue
         page = doc[page_index]
-        result = _place_text(page, item, value, font_path)
+        if item.get("field_type") == "checkbox":
+            result = _place_checkbox(page, item, value)
+        else:
+            result = _place_text(page, item, value, font_path)
         if result["ok"]:
             placed.append(
                 {

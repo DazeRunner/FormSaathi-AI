@@ -35,11 +35,11 @@ There is **no chatbot**, no login, no database of personal data, and no external
 | `blank_scholarship_form_fillable.pdf` | Same form with real AcroForm fields |
 | `blank_scholarship_form_scanned.pdf` | Image-only PDF for the OCR path |
 | `marksheet_10th.pdf` | Marks, percentage, roll number, school, board |
-| `income_certificate.pdf` | Annual income, certificate number, authority |
+| `income_certificate.pdf` | Annual income, certificate number, authority, category, mobile, email, declaration |
 | `residence_certificate.pdf` | Address, district, state |
 | `aadhaar_synthetic.pdf` | Name, DOB, gender, address, Aadhaar number |
 
-The two documents intentionally print slightly different addresses, so the review screen demonstrates **conflict detection**. Mobile number, email, category and PIN code are intentionally absent, so the review screen demonstrates **missing information**.
+The two documents intentionally print slightly different addresses, so the review screen demonstrates **conflict detection**. The form asks for a PIN code, but no document prints it as its own field; the app derives it from the address and keeps it in review. The declaration check box is ticked only because the income certificate prints a declaration that the information is true.
 
 Regenerate the samples at any time:
 
@@ -97,7 +97,7 @@ The server binds to `127.0.0.1` only. For a real deployment, put it behind HTTPS
 3. Add `marksheet_10th.pdf`, `income_certificate.pdf`, `residence_certificate.pdf` and `aadhaar_synthetic.pdf` as supporting documents.
 4. Choose the interface and OCR languages, then click **Analyse form and documents**.
 5. On **Analysis results**, check the detected document types and extracted values. You can correct a document type and re-analyse.
-6. On **Review**, confirm each value against its source. Resolve the address conflict, and mark absent fields (mobile, email, category, PIN code) as unavailable.
+6. On **Review**, confirm each value against its source. Resolve the address conflict. The derived PIN code and the declaration tick also need your confirmation.
 7. Click **Generate completed form**. Preview the PDF and download it, plus the completion guide if one was produced.
 8. Click **Finish and delete my data** to remove the entire session.
 
@@ -282,7 +282,7 @@ FormSaathi-AI/
 │   ├── run_scanned_workflow.py # scanned-form end-to-end diagnostic
 │   └── hindi_ocr_check.py      # Hindi OCR confidence and flagging diagnostic
 ├── temporary_storage/          # runtime only, git-ignored
-└── tests/                      # 68 pytest tests
+└── tests/                      # 73 pytest tests
 ```
 
 ---
@@ -293,17 +293,17 @@ FormSaathi-AI/
 python -m pytest -q
 ```
 
-68 tests cover:
+73 tests cover:
 
 * upload validation (magic bytes, extension mismatch, size, unsafe names, traversal),
 * session expiry and deletion,
 * document classification on all sample documents,
-* marksheet/income/residence/Aadhaar extraction, including derived percentage and masked Aadhaar,
+* marksheet/income/residence/Aadhaar extraction, including derived percentage, masked Aadhaar, mobile/email (also without labels), category and declaration,
 * date/number/phone/PIN/email/Aadhaar validation,
 * conflict detection, mapping statuses, and PIN code derivation from the address,
 * per-language OCR thresholds, Hindi uncertainty and digit flags, Devanagari-to-plain digit conversion, and mapping of flagged OCR values,
 * bilingual label matching and document-context mapping,
-* form field detection rules (colon labels, visarga accents, checkboxes, underscores, headings),
+* form field detection rules (colon labels, visarga accents, checkboxes, underscores, headings) and checkbox tick placement,
 * the complete HTTP workflow on a digital form and on a fillable form,
 * user category correction being applied on re-analysis,
 * mandatory review enforcement,
@@ -313,7 +313,7 @@ python -m pytest -q
 
 `python scripts/run_scanned_workflow.py` runs the scanned form and all four supporting documents through the real HTTP routes: upload, background analysis, results, review, generation, preview, PDF download and session deletion. It prints timings, OCR confidence, detected fields, mapping statuses, placement counts and downloads.
 
-**OCR verification (development machine, Tesseract 5.4.0):** the scanned sample completes the full workflow in about 9 seconds. OCR reached 94% mean confidence, detected all 25 form lines, mapped 18 values, reported 5 missing fields and 1 address conflict, skipped the signature and photograph, placed all 18 values on the original scan without overlap, produced the completion guide, and deleted the session at Finish.
+**OCR verification (development machine, Tesseract 5.4.0):** the scanned sample completes the full workflow in about 9 seconds. OCR reached 94% mean confidence, detected all 25 form lines, mapped 23 values, reported no missing fields and 1 address conflict, skipped the signature and photograph, placed all 23 values (including the derived PIN code and the declaration tick) on the original scan without overlap, and deleted the session at Finish. No completion guide was needed because every field was placed.
 
 Hindi reruns: the original Hindi sample scored 74.4% mean confidence, below the 82% Hindi threshold, and its extracted applicant name was marked uncertain at 55% with a Hindi-specific note. A clean Aadhaar-number sample read through English+Hindi OCR scored 95.3%, yet the digit value was still marked uncertain, capped at 55% and annotated digit by digit. Pure Hindi OCR misread digits and a label (`वार्षिक आय` became `वारषकि आय`), so Hindi values can also be missed entirely; flagging is a safety net, not a correction.
 

@@ -211,12 +211,16 @@ def income_certificate() -> None:
         "Certificate No: INC/2025/10842",
         "Date of Issue: 12/04/2025",
         "Issuing Authority: Tehsildar, Pune",
+        "Category: General",
+        "Mobile Number: +91 98765 43210",
+        "Email Address: aarav.sharma@example.com",
         "",
         f"This is to certify that Shri {STUDENT}, son of Shri {FATHER},",
         f"resident of {ADDRESS},",
         f"has an annual family income of Rs. {INCOME} (Rupees One Lakh Twenty Thousand Only).",
         "",
         "This certificate is valid for 12 months from the date of issue.",
+        "Declaration: I declare that the information given above is true.",
     ]
     c.setFont("Helvetica", 10.5)
     for line in lines:

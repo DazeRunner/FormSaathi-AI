@@ -181,6 +181,43 @@ def test_extracted_pincode_is_not_replaced_by_derived_value():
     assert result["summary"]["derived"] == 0
 
 
+def test_mobile_email_category_and_declaration_are_mapped_and_normalised():
+    form = {
+        "fields": [
+            form_field("f1", "Mobile Number", "mobile", "phone"),
+            form_field("f2", "Email Address", "email", "email"),
+            form_field("f3", "Category", "category", "choice"),
+            form_field("f4", "Declaration", "declaration", "checkbox"),
+        ]
+    }
+    docs = [
+        document(
+            "d1",
+            "income_certificate",
+            {
+                "mobile": {"value": "+91 98765 43210", "confidence": 0.9},
+                "email": {"value": "aarav.sharma@example.com", "confidence": 0.9},
+                "category": {"value": "General", "confidence": 0.9},
+                "declaration": {"value": "Yes", "confidence": 0.72},
+            },
+            label="Income Certificate",
+        )
+    ]
+    mapping = {
+        item["canonical_key"]: item
+        for item in field_mapper.build_mapping(form, docs)["mapping"]
+    }
+    assert mapping["mobile"]["value"] == "9876543210"
+    assert mapping["email"]["value"] == "aarav.sharma@example.com"
+    assert mapping["category"]["value"] == "General"
+    assert mapping["declaration"]["value"] == "Yes"
+    assert mapping["declaration"]["field_type"] == "checkbox"
+    assert all(
+        mapping[key]["status"] == "review"
+        for key in ("mobile", "email", "category", "declaration")
+    )
+
+
 def test_invalid_value_marks_field_uncertain():
     form = {"fields": [form_field("f1", "PIN Code", "pincode", "pincode")]}
     docs = [

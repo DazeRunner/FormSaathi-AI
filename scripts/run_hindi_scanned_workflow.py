@@ -135,15 +135,18 @@ def main() -> None:
     assert not missing, f"Values missing from the generated PDF: {missing}"
     assert output.get("placed"), "No value was placed on the form."
 
-    assert output.get("guide"), "No completion guide was produced."
-    with fitz.open(stream=fetch(client, "/download/guide"), filetype="pdf") as doc:
-        guide_text = "".join(page.get_text() for page in doc)
-        print("guide pages:", doc.page_count, "| text chars:", len(guide_text))
-        print("guide contains Hindi heading:", "मार्गदर्शन" in guide_text)
-        print("guide contains Devanagari sample:", bool(DEVANAGARI.search(guide_text)))
-        save_page_png(doc[0], "hindi_completion_guide.png", zoom=1.6)
-    assert "मार्गदर्शन" in guide_text, "The guide has no Hindi heading."
-    assert DEVANAGARI.search(guide_text), "The guide has no Devanagari text."
+    if output.get("guide"):
+        with fitz.open(stream=fetch(client, "/download/guide"), filetype="pdf") as doc:
+            guide_text = "".join(page.get_text() for page in doc)
+            print("guide pages:", doc.page_count, "| text chars:", len(guide_text))
+            print("guide contains Hindi heading:", "मार्गदर्शन" in guide_text)
+            print("guide contains Devanagari sample:", bool(DEVANAGARI.search(guide_text)))
+            save_page_png(doc[0], "hindi_completion_guide.png", zoom=1.6)
+        assert "मार्गदर्शन" in guide_text, "The guide has no Hindi heading."
+        assert DEVANAGARI.search(guide_text), "The guide has no Devanagari text."
+    else:
+        print("guide: not needed, every field was placed.")
+        assert not output.get("unplaced"), "No guide was produced although some fields were not placed."
 
     finish(client, storage, session)
     assert not storage.exists(session), "The session was not deleted after finish."

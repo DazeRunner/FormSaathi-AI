@@ -284,6 +284,15 @@
       "allowed_sources": ["other_certificate"],
       "synonyms": ["ifsc code", "ifsc", "आईएफएससी कोड", "आईएफएससी"],
       "exclude": []
+    },
+    "declaration": {
+      "en": "Declaration",
+      "hi": "घोषणा",
+      "type": "checkbox",
+      "derived": false,
+      "allowed_sources": ["income_certificate", "residence_certificate", "other_certificate"],
+      "synonyms": ["declaration", "declaration of applicant", "applicant declaration", "i declare", "undertaking", "घोषणा", "घोषणा पत्र"],
+      "exclude": []
     }
   },
   "non_fillable": {
