@@ -98,6 +98,89 @@ def test_certificate_number_uses_document_context():
     assert item["source"]["doc_category"] == "income_certificate"
 
 
+def test_missing_pincode_is_derived_from_the_address_and_still_needs_review():
+    form = {
+        "fields": [
+            form_field("f1", "PIN Code", "pincode", "pincode"),
+            form_field("f2", "Permanent Address", "address", "address"),
+        ]
+    }
+    docs = [
+        document(
+            "d1",
+            "residence_certificate",
+            {
+                "address": {
+                    "value": "42, Shanti Nagar, Kothrud, Pune, Maharashtra - 411038",
+                    "confidence": 0.85,
+                    "snippet": "Address: 42, Shanti Nagar, Kothrud, Pune, Maharashtra - 411038",
+                }
+            },
+            label="Residence Certificate",
+        )
+    ]
+    result = field_mapper.build_mapping(form, docs)
+    pincode = result["mapping"][0]
+    assert pincode["value"] == "411038"
+    assert pincode["origin"] == "derived"
+    assert pincode["status"] == "review"
+    assert pincode["validation"]["valid"] is True
+    assert pincode["source"]["doc_id"] == "d1"
+    assert pincode["source"]["doc_label_en"] == "Residence Certificate"
+    assert "derived from the address" in pincode["source"]["note"].lower()
+    assert result["summary"]["derived"] == 1
+
+
+def test_pincode_is_not_derived_when_address_candidates_disagree():
+    form = {
+        "fields": [
+            form_field("f1", "PIN Code", "pincode", "pincode"),
+            form_field("f2", "Permanent Address", "address", "address"),
+        ]
+    }
+    docs = [
+        document(
+            "d1",
+            "residence_certificate",
+            {"address": {"value": "42, Shanti Nagar, Pune, Maharashtra - 411038", "confidence": 0.85}},
+        ),
+        document(
+            "d2",
+            "aadhaar",
+            {"address": {"value": "42, Shanti Nagar, Nashik, Maharashtra - 422001", "confidence": 0.8}},
+        ),
+    ]
+    result = field_mapper.build_mapping(form, docs)
+    pincode = result["mapping"][0]
+    assert pincode["status"] == "missing"
+    assert pincode["value"] == ""
+    assert result["summary"]["derived"] == 0
+
+
+def test_extracted_pincode_is_not_replaced_by_derived_value():
+    form = {
+        "fields": [
+            form_field("f1", "PIN Code", "pincode", "pincode"),
+            form_field("f2", "Permanent Address", "address", "address"),
+        ]
+    }
+    docs = [
+        document(
+            "d1",
+            "residence_certificate",
+            {
+                "address": {"value": "42, Shanti Nagar, Pune, Maharashtra - 411038", "confidence": 0.85},
+                "pincode": {"value": "422001", "confidence": 0.9},
+            },
+        )
+    ]
+    result = field_mapper.build_mapping(form, docs)
+    pincode = result["mapping"][0]
+    assert pincode["value"] == "422001"
+    assert pincode["origin"] == "extracted"
+    assert result["summary"]["derived"] == 0
+
+
 def test_invalid_value_marks_field_uncertain():
     form = {"fields": [form_field("f1", "PIN Code", "pincode", "pincode")]}
     docs = [

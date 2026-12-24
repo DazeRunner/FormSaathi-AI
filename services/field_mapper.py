@@ -12,6 +12,8 @@ candidate and marks the field ``conflict`` so the user decides. Statuses:
 
 from __future__ import annotations
 
+import re
+
 from services import answer_validator, conflict_detector
 from services.document_classifier import category_label
 from services.label_matcher import NON_FILLABLE_KEY
@@ -20,6 +22,8 @@ from services.rules import document_rules, field_rules
 
 # Values explicitly flagged by OCR trust checks must never display as confident.
 OCR_UNCERTAIN_CONFIDENCE_CAP = 0.55
+PIN_RE = re.compile(r"\b(\d{6})\b")
+DERIVED_PIN_CONFIDENCE = 0.62
 
 # A field label may name its document context ("Income Certificate Number").
 # When it does, values from that document type win over other documents.
@@ -204,6 +208,8 @@ def build_mapping(form: dict, documents: list[dict], rules: dict | None = None) 
             record["status"] = "review"
         mapping.append(record)
 
+    _derive_pincode(mapping, fields)
+
     summary = {
         "total": len(mapping),
         "fillable": sum(1 for item in mapping if item["status"] != "skip"),
@@ -216,6 +222,48 @@ def build_mapping(form: dict, documents: list[dict], rules: dict | None = None) 
         "derived": sum(1 for item in mapping if item["origin"] == "derived"),
     }
     return {"mapping": mapping, "summary": summary}
+
+
+def _derive_pincode(mapping: list[dict], fields: list[dict]) -> None:
+    """Suggest a missing PIN code from the mapped address, for review."""
+    pincode = next(
+        (
+            item for item in mapping
+            if item.get("canonical_key") == "pincode" and item.get("status") == "missing"
+        ),
+        None,
+    )
+    if pincode is None:
+        return
+    address = next(
+        (item for item in mapping if item.get("canonical_key") == "address" and item.get("value")),
+        None,
+    )
+    if address is None:
+        return
+    # Do not guess when the address candidates name different PIN codes.
+    values = [address.get("value")] + [alt.get("value") for alt in address.get("alternatives") or []]
+    pins = {match[-1] for match in (PIN_RE.findall(str(value or "")) for value in values) if match}
+    if len(pins) != 1:
+        return
+    validation = answer_validator.validate("pincode", pins.pop())
+    if not validation["valid"]:
+        return
+    field = next((item for item in fields if item["id"] == pincode["field_id"]), {})
+    name_score = float(field.get("match_score", 0.0))
+    combined = 0.55 * name_score + 0.45 * DERIVED_PIN_CONFIDENCE
+    source = dict(address.get("source") or {})
+    source["note"] = "PIN code derived from the address; confirm it against the source."
+    pincode.update(
+        value=validation["normalized"],
+        origin="derived",
+        status="review",
+        confidence=round(combined, 3),
+        confidence_percent=int(round(combined * 100)),
+        source=source,
+        validation=validation,
+        note="This PIN code was not printed as its own field; it comes from the address above.",
+    )
 
 
 def wanted_keys(form: dict) -> list[str]:

@@ -69,6 +69,10 @@ def test_full_workflow_with_digital_form(client):
     assert analysis["form"]["method"] == "digital"
     assert analysis["summary"]["total"] >= 20
     assert analysis["summary"]["conflicts"] == 1  # the two printed addresses differ
+    pincode = next(item for item in analysis["mapping"] if item["canonical_key"] == "pincode")
+    assert pincode["value"] == "411038"
+    assert pincode["origin"] == "derived"
+    assert pincode["status"] == "review"
 
     results = client.get("/results")
     assert results.status_code == 200

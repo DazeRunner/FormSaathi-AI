@@ -282,7 +282,7 @@ FormSaathi-AI/
 │   ├── run_scanned_workflow.py # scanned-form end-to-end diagnostic
 │   └── hindi_ocr_check.py      # Hindi OCR confidence and flagging diagnostic
 ├── temporary_storage/          # runtime only, git-ignored
-└── tests/                      # 65 pytest tests
+└── tests/                      # 68 pytest tests
 ```
 
 ---
@@ -293,14 +293,14 @@ FormSaathi-AI/
 python -m pytest -q
 ```
 
-65 tests cover:
+68 tests cover:
 
 * upload validation (magic bytes, extension mismatch, size, unsafe names, traversal),
 * session expiry and deletion,
 * document classification on all sample documents,
 * marksheet/income/residence/Aadhaar extraction, including derived percentage and masked Aadhaar,
 * date/number/phone/PIN/email/Aadhaar validation,
-* conflict detection and mapping statuses,
+* conflict detection, mapping statuses, and PIN code derivation from the address,
 * per-language OCR thresholds, Hindi uncertainty and digit flags, Devanagari-to-plain digit conversion, and mapping of flagged OCR values,
 * bilingual label matching and document-context mapping,
 * form field detection rules (colon labels, visarga accents, checkboxes, underscores, headings),
