@@ -33,6 +33,7 @@ DOCUMENTS = [
 ]
 # Values that come from the documents written by scripts/make_samples.py.
 EXPECTED = ("Aarav Sharma", "15/08/2008", "120000", "INC/2025/10842", "Kothrud")
+DERIVED_PIN = "411038"
 
 
 def main() -> None:
@@ -49,6 +50,21 @@ def main() -> None:
     print("\nSUMMARY:", analysis.get("summary"))
     report_mapping(analysis.get("mapping", []))
 
+    pincode = next(
+        (item for item in analysis.get("mapping", []) if item.get("canonical_key") == "pincode"),
+        None,
+    )
+    assert pincode, "The PIN code field is missing."
+    assert pincode.get("value") == DERIVED_PIN, (
+        f"The derived PIN {DERIVED_PIN} is missing; got {pincode.get('value')!r}."
+    )
+    assert pincode.get("origin") == "derived", (
+        f"The PIN code is not marked derived; origin is {pincode.get('origin')!r}."
+    )
+    assert pincode.get("status") == "review", (
+        f"The derived PIN must need review; status is {pincode.get('status')!r}."
+    )
+
     results = client.get("/results")
     review = client.get("/review")
     print("\n/results:", results.status_code, "| /review:", review.status_code)
@@ -56,6 +72,11 @@ def main() -> None:
 
     confirm_suggestions(client, storage, session, analysis)
     output = generate(client, storage, session)
+    placed_pins = [
+        item for item in output.get("placed", [])
+        if item.get("field_id") == pincode["field_id"] and item.get("value") == DERIVED_PIN
+    ]
+    assert placed_pins, "The derived PIN code was not placed on the form."
 
     preview = client.get("/preview")
     preview_html = preview.get_data(as_text=True)
